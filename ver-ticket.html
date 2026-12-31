@@ -48,6 +48,27 @@
         }
         .valida-item:last-child { border-bottom: none; }
         .marca-valida { font-size: 14px; font-weight: 800; margin-left: 6px; flex-shrink: 0; }
+        .btn-resultados-vivo {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #235224 0%, #142417 100%);
+            color: #f9e79f;
+            border: 2px solid #c59b27;
+            font-weight: 800;
+            font-size: 14px;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-resultados-vivo:hover {
+            filter: brightness(1.06);
+        }
         .pago-box {
             margin-top: 14px; background: #eef7f0; border: 1px solid #27ae60; border-left: 5px solid #1e5620;
             border-radius: 8px; padding: 14px; text-align: left; font-size: 13px;
@@ -70,6 +91,7 @@
             .pote-live-banner .monto { font-size: 20px; }
             .ticket-info { padding: 12px; }
             .ticket-info p { font-size: 13px; }
+            .btn-resultados-vivo { font-size: 15px; min-height: 48px; }
         }
     </style>
 </head>
@@ -93,6 +115,10 @@
             <p><strong>Selección (12 Caballos / 6 Válidas):</strong></p>
             <div class="combinaciones-box" id="lblJugada">Cargando...</div>
         </div>
+
+        <a id="btnVerResultadosVivo" class="btn-resultados-vivo" href="./resultados.html" target="_blank" rel="noopener noreferrer">
+            🏇 Ver Resultados en Vivo
+        </a>
 
         <div id="boxPagoMovil" class="pago-box hidden">
             <div class="pago-box-titulo">💳 Pago Móvil del Premio Realizado</div>
@@ -153,6 +179,15 @@
             cargarTicketEnVivo(ticketId);
             setInterval(() => cargarTicketEnVivo(ticketId), 10000);
         });
+
+        function actualizarEnlaceResultados(hipodromo) {
+            const btn = document.getElementById('btnVerResultadosVivo');
+            if (!btn) return;
+            const limpio = String(hipodromo || "").trim();
+            btn.href = limpio
+                ? `./resultados.html?hipodromo=${encodeURIComponent(limpio)}`
+                : `./resultados.html`;
+        }
 
         function parsearCandidatosVisual(seleccionStr) {
             const mapa = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
@@ -294,6 +329,7 @@
                     var hipo = tk.Hipodromo || "La Rinconada";
                     document.getElementById('lblHipodromo').innerText = hipo;
                     document.getElementById('lblJugador').innerText = tk.Jugador || "Anónimo";
+                    actualizarEnlaceResultados(hipo);
 
                     renderizarJugadaConMarcas(tk.Seleccion6, hipo);
 

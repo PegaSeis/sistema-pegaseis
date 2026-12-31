@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEGASEIS Ticket Online en Vivo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #eef2ed; color: #1f2e20; padding: 14px;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .ticket-card {
+            background: #ffffff; width: 100%; max-width: 460px; padding: 24px;
+            border-radius: 14px; border: 2px solid #c59b27; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center;
+        }
+        h2 { color: #73502b; font-size: 22px; }
+        .subtitle { color: #5c6b5e; font-size: 12px; margin-bottom: 16px; font-weight: 700; text-transform: uppercase; }
+        .pote-live-banner {
+            background: linear-gradient(135deg, #142417 0%, #235224 100%);
+            color: #ffffff; border: 2px solid #c59b27; border-radius: 10px; padding: 14px; margin-bottom: 16px;
+        }
+        .pote-live-banner small { color: #d4af37; text-transform: uppercase; font-weight: 700; letter-spacing: 0.6px; display: block; }
+        .pote-live-banner .monto { font-size: 24px; font-weight: 800; color: #f9e79f; margin-top: 4px; }
+        .status {
+            display: inline-block; padding: 7px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; margin-bottom: 16px;
+            background: #fcf3cf; color: #9a7b0c; border: 1px solid #f9e79f;
+        }
+        .status.perdido { background: #fadbd8; color: #c0392b; border-color: #f5b7b1; }
+        .status.ganador { background: #d4efdf; color: #1e5620; border-color: #27ae60; }
+        .ticket-info {
+            text-align: left; background: #f9f6ef; padding: 15px; border-radius: 8px;
+            border-left: 5px solid #235224; border-top: 1px solid #bfae91; border-right: 1px solid #bfae91; border-bottom: 1px solid #bfae91;
+        }
+        .ticket-info p { margin: 8px 0; font-size: 14px; word-break: break-word; }
+        .combinaciones-box {
+            background: #ffffff; border: 1px solid #bfae91; padding: 10px; border-radius: 6px;
+            margin-top: 6px; font-size: 13px; line-height: 1.5; font-weight: 600;
+        }
+        .valida-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            padding: 4px 0; border-bottom: 1px dashed #ede6d6;
+        }
+        .valida-item:last-child { border-bottom: none; }
+        .marca-valida { font-size: 14px; font-weight: 800; margin-left: 6px; flex-shrink: 0; }
+        .pago-box {
+            margin-top: 14px; background: #eef7f0; border: 1px solid #27ae60; border-left: 5px solid #1e5620;
+            border-radius: 8px; padding: 14px; text-align: left; font-size: 13px;
+        }
+        .pago-box-titulo {
+            font-weight: 700; color: #1e5620; font-size: 14px; margin-bottom: 8px;
+        }
+        .pago-box p { margin: 5px 0; color: #1f2e20; word-break: break-word; }
+        .hidden { display: none !important; }
+        .regla-box {
+            margin-top: 14px; background: #fdfbf7; border: 1px solid #e2dac9; border-radius: 8px;
+            padding: 11px; font-size: 12px; color: #4a584b; text-align: left; line-height: 1.5;
+        }
+
+        /* Teléfonos pequeños */
+        @media (max-width: 480px) {
+            body { padding: 10px; align-items: flex-start; }
+            .ticket-card { padding: 16px; border-radius: 12px; }
+            h2 { font-size: 20px; }
+            .pote-live-banner .monto { font-size: 20px; }
+            .ticket-info { padding: 12px; }
+            .ticket-info p { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ticket-card">
+        <h2>PEGASEIS Hípico</h2>
+        <div class="subtitle">Ticket Digital 100% Online</div>
+
+        <div class="pote-live-banner">
+            <small id="lblTituloPote">🏆 Pote Acumulado en Vivo</small>
+            <div class="monto" id="lblPoteVivo">Bs 0,00</div>
+        </div>
+
+        <div id="lblEstadoBadge" class="status">Consultando en vivo...</div>
+
+        <div class="ticket-info">
+            <p><strong>Ticket ID:</strong> <span id="lblTicket">---</span></p>
+            <p><strong>Hipódromo:</strong> <span id="lblHipodromo">---</span></p>
+            <p><strong>Jugador:</strong> <span id="lblJugador">---</span></p>
+            <p><strong>Costo del Ticket:</strong> Bs 5.000,00</p>
+            <p><strong>Selección (12 Caballos / 6 Válidas):</strong></p>
+            <div class="combinaciones-box" id="lblJugada">Cargando...</div>
+        </div>
+
+        <div id="boxPagoMovil" class="pago-box hidden">
+            <div class="pago-box-titulo">💳 Pago Móvil del Premio Realizado</div>
+            <p><strong>Banco destino:</strong> <span id="lblPagoBanco">---</span></p>
+            <p><strong>Teléfono:</strong> <span id="lblPagoTelefono">---</span></p>
+            <p><strong>Cédula:</strong> <span id="lblPagoCedula">---</span></p>
+            <p><strong>Referencia:</strong> <span id="lblPagoReferencia">---</span></p>
+        </div>
+
+        <div class="regla-box">
+            • <b>Regla PEGASEIS:</b> 1 puesto fijo por válida (12 caballos en las 6 válidas).<br>
+            • <b>6 aciertos:</b> ganan el 100% del pote acumulado.<br>
+            • <b>5 aciertos (sin ganadores de 6):</b> se reparten el <b>30% del pote acumulado</b>.<br>
+            • <b>Más de 2 ganadores:</b> el pote se reparte equitativamente entre todos los ganadores.<br>
+            • <b>Caballo retirado:</b> si un caballo seleccionado es retirado, corre con el siguiente habilitado.<br>
+            • <b>Cobro:</b> al finalizar la jornada, el premio se realiza automáticamente por Pago Móvil.<br>
+            • Al acumular <b>2 fallos</b> en válidas ya corridas, el ticket queda eliminado (<b>Perdedor</b>).
+        </div>
+    </div>
+
+    <script>
+        const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwSGBsR7YRlVyl3uuJztSc1i02S0a2McJY_mulOtSf2QzzgZ993m-UUFsYoM4g2QupJTw/exec";
+
+        (function activarProteccionBasica() {
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('selectstart', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('keydown', function(e) {
+                var k = (e.key || '').toLowerCase();
+                var ctrlOrMeta = e.ctrlKey || e.metaKey;
+                if (
+                    e.key === 'F12' ||
+                    (ctrlOrMeta && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+                    (ctrlOrMeta && (k === 'u' || k === 's'))
+                ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            });
+        })();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const ticketId = params.get('token') || params.get('ticket') || params.get('t');
+            if (!ticketId) {
+                document.getElementById('lblEstadoBadge').innerText = "Enlace de Ticket Inválido";
+                document.getElementById('lblEstadoBadge').className = "status perdido";
+                return;
+            }
+            document.getElementById('lblTicket').innerText = ticketId;
+            cargarTicketEnVivo(ticketId);
+            setInterval(() => cargarTicketEnVivo(ticketId), 10000);
+        });
+
+        function parsearCandidatosVisual(seleccionStr) {
+            const mapa = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+            const str = String(seleccionStr || "").trim();
+            if (!str) return mapa;
+
+            if (str.includes(")") && str.includes("|")) {
+                str.split("|").forEach(b => {
+                    const partes = b.split(")");
+                    if (partes.length === 2) {
+                        const vIdx = parseInt(partes[0].trim(), 10);
+                        if (vIdx >= 1 && vIdx <= 6) {
+                            mapa[vIdx] = partes[1].split("-").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+                        }
+                    }
+                });
+            } else {
+                const simples = str.split("-").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+                for (let i = 0; i < Math.min(6, simples.length); i++) {
+                    mapa[i + 1] = [simples[i]];
+                }
+            }
+            return mapa;
+        }
+
+        function resolverArrastreVisual(numJugado, retiradosSet, maxNum) {
+            if (isNaN(numJugado) || !retiradosSet || !retiradosSet.has(numJugado)) return String(numJugado);
+            let efectivo = numJugado;
+            let iter = 30;
+            const limite = maxNum > 0 ? maxNum : 14;
+            while (iter > 0 && retiradosSet.has(efectivo)) {
+                efectivo++;
+                if (efectivo > limite) efectivo = 1;
+                iter--;
+            }
+            return String(efectivo);
+        }
+
+        function renderizarJugadaConMarcas(seleccion6, hipodromo) {
+            const partes = String(seleccion6 || "").split(" | ").map(p => p.trim()).filter(Boolean);
+            const contenedor = document.getElementById('lblJugada');
+            if (!partes.length) {
+                contenedor.innerHTML = "Sin selección registrada";
+                return;
+            }
+
+            contenedor.innerHTML = partes.map((p, i) =>
+                `<div class="valida-item" data-v-index="${i + 1}"><span>• ${p}</span><span class="marca-valida"></span></div>`
+            ).join("");
+
+            const hipoLower = String(hipodromo || "La Rinconada").trim().toLowerCase();
+            const candidatosPorValida = parsearCandidatosVisual(seleccion6);
+
+            Promise.all([
+                fetch(`${URL_WEB_APP}?action=getResultados&hipodromo=${encodeURIComponent(hipodromo || "La Rinconada")}`).then(r => r.json()).catch(() => null),
+                fetch(`${URL_WEB_APP}?action=getCarreras`).then(r => r.json()).catch(() => null)
+            ]).then(([resData, carData]) => {
+                const resultadosMap = {};
+                if (resData && resData.success && Array.isArray(resData.data)) {
+                    resData.data.forEach(row => {
+                        const hipoRow = String(row.Hipodromo || "La Rinconada").trim().toLowerCase();
+                        if (hipoRow !== hipoLower) return;
+                        const match = String(row.Valida || "").match(/(\d+)/);
+                        if (!match) return;
+                        const vIdx = parseInt(match[1], 10);
+                        const puestos = parseInt(row.puestosValidos || "1", 10) || 1;
+                        const ganadores = [row.CaballoGanador, row["2do lugar"], row["3er lugar"]]
+                            .map(v => String(v || "").trim())
+                            .filter(Boolean)
+                            .slice(0, puestos);
+                        if (ganadores.length > 0) {
+                            resultadosMap[vIdx] = ganadores;
+                        }
+                    });
+                }
+
+                const retiradosPorValida = {};
+                const maxNumPorValida = {};
+                if (carData && carData.success && Array.isArray(carData.data)) {
+                    carData.data.forEach(cRow => {
+                        const hipoCar = String(cRow.hipodromo || "La Rinconada").trim().toLowerCase();
+                        if (hipoCar !== hipoLower) return;
+                        const match = String(cRow.carrera || "").match(/(\d+)/);
+                        const num = parseInt(cRow.numero, 10);
+                        if (!match || isNaN(num)) return;
+                        const vIdx = parseInt(match[1], 10);
+                        if (!maxNumPorValida[vIdx] || num > maxNumPorValida[vIdx]) maxNumPorValida[vIdx] = num;
+                        if (String(cRow.estado || "").trim().toLowerCase() === "retirado") {
+                            if (!retiradosPorValida[vIdx]) retiradosPorValida[vIdx] = new Set();
+                            retiradosPorValida[vIdx].add(num);
+                        }
+                    });
+                }
+
+                contenedor.querySelectorAll(".valida-item").forEach((el, idx) => {
+                    const vIdx = idx + 1;
+                    const marcaEl = el.querySelector(".marca-valida");
+                    const ganadoresVal = resultadosMap[vIdx];
+                    if (!ganadoresVal || !ganadoresVal.length) {
+                        marcaEl.innerText = "";
+                        return;
+                    }
+                    const elegidos = candidatosPorValida[vIdx] || [];
+                    const acerto = elegidos.some(numJug => {
+                        const numEfectivo = resolverArrastreVisual(numJug, retiradosPorValida[vIdx], maxNumPorValida[vIdx]);
+                        return ganadoresVal.includes(numEfectivo);
+                    });
+                    marcaEl.innerText = acerto ? "✅" : "❌";
+                });
+            });
+        }
+
+        function actualizarDetallePagoMovil(tk, esPagado) {
+            const boxPago = document.getElementById('boxPagoMovil');
+            if (!esPagado) {
+                boxPago.classList.add('hidden');
+                return;
+            }
+            document.getElementById('lblPagoBanco').innerText = tk.Banco_PagoMovil || "No registrado";
+            document.getElementById('lblPagoTelefono').innerText = tk.Telefono_PagoMovil || "No registrado";
+            document.getElementById('lblPagoCedula').innerText = tk.Cedula_PagoMovil || "No registrada";
+            document.getElementById('lblPagoReferencia').innerText = tk.Referencia_PagoMovil || "Pendiente por ref.";
+            boxPago.classList.remove('hidden');
+        }
+
+        function cargarTicketEnVivo(ticketId) {
+            fetch(`${URL_WEB_APP}?action=getTickets`)
+                .then(r => r.json())
+                .then(d => {
+                    if (!d || !d.success || !d.data) return;
+                    var tk = d.data.find(x => String(x.ID_Ticket || "").trim().toUpperCase() === String(ticketId).trim().toUpperCase());
+                    if (!tk) {
+                        document.getElementById('lblEstadoBadge').innerText = "Ticket no encontrado";
+                        document.getElementById('lblEstadoBadge').className = "status perdido";
+                        actualizarDetallePagoMovil({}, false);
+                        return;
+                    }
+
+                    var hipo = tk.Hipodromo || "La Rinconada";
+                    document.getElementById('lblHipodromo').innerText = hipo;
+                    document.getElementById('lblJugador').innerText = tk.Jugador || "Anónimo";
+
+                    renderizarJugadaConMarcas(tk.Seleccion6, hipo);
+
+                    var est = String(tk.Estatus || "Pendiente");
+                    var estL = est.toLowerCase();
+                    var esPagado = estL.includes("pagad");
+                    var badge = document.getElementById('lblEstadoBadge');
+                    badge.innerText = "Estatus: " + est;
+                    badge.className = "status" + (estL.includes("perd") ? " perdido" : ((estL.includes("ganad") || esPagado) ? " ganador" : ""));
+
+                    actualizarDetallePagoMovil(tk, esPagado);
+
+                    var lblTitulo = document.getElementById('lblTituloPote');
+                    if ((estL.includes("ganad") || esPagado) && tk.MontoPremio !== undefined && Number(tk.MontoPremio) > 0) {
+                        lblTitulo.innerText = estL.includes("5") ? "🏆 Premio Ganador (5/6 - 30%)" : "🏆 Premio Ganador (6/6)";
+                        document.getElementById('lblPoteVivo').innerText = "Bs " + Number(tk.MontoPremio).toLocaleString('es-VE', { minimumFractionDigits: 2 });
+                    } else {
+                        lblTitulo.innerText = "🏆 Pote Acumulado en Vivo";
+                        fetch(`${URL_WEB_APP}?action=getPote&hipodromo=${encodeURIComponent(hipo)}`)
+                            .then(r2 => r2.json())
+                            .then(pData => {
+                                var poteVal = (pData && pData.success) ? Number(pData.poteAcumuladoVivo || 0) : Number(tk.PoteAcumuladoVivo || tk.PremioPotencial || 0);
+                                document.getElementById('lblPoteVivo').innerText = "Bs " + poteVal.toLocaleString('es-VE', { minimumFractionDigits: 2 });
+                            });
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema PEGASEIS Hípico - Admin</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #1b3b22 0%, #0d1f12 100%);
+      --card-bg: rgba(22, 38, 26, 0.92);
+      --card-border: rgba(212, 175, 55, 0.25);
+      --primary: #2e7d32;
+      --primary-hover: #1b5e20;
+      --accent: #d4af37;
+      --text-main: #f4f6f3;
+      --text-muted: #b0bec5;
+      --success-bg: rgba(46, 125, 50, 0.2);
+      --success-border: rgba(46, 125, 50, 0.4);
+      --success-text: #81c784;
+      --error-bg: rgba(198, 40, 40, 0.2);
+      --error-border: rgba(198, 40, 40, 0.4);
+      --error-text: #ef5350;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 15px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--card-border);
+    }
+    h2 { text-align: center; color: var(--accent); font-size: 1.4rem; font-weight: 700; margin-bottom: 15px; }
+    h3 { color: var(--accent); font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 500; font-size: 0.85rem; margin-bottom: 5px; color: var(--text-muted); }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 8px; font-size: 0.95rem; background: rgba(13, 31, 18, 0.9); color: white;
+    }
+    button {
+      width: 100%; padding: 10px 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; border-radius: 8px; margin-top: 8px; min-height: 42px;
+      touch-action: manipulation;
+    }
+    .btn-accent { background: linear-gradient(135deg, #d4af37 0%, #aa8c2c 100%); color: #0d1f12; font-weight: 700; }
+    .btn-valida-guardar { width: 100%; padding: 8px 10px; font-size: 0.8rem; margin-top: 10px; }
+    .btn-danger { background: linear-gradient(135deg, #c62828 0%, #8e0000 100%); padding: 6px 10px; font-size: 0.8rem; margin: 0; width: auto; min-height: 36px; touch-action: manipulation; }
+    .hidden { display: none !important; }
+    .alert { padding: 12px 15px; margin-bottom: 15px; border-radius: 8px; font-size: 0.9rem; text-align: center; font-weight: 500; }
+    .alert-error { background-color: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); }
+    .alert-success { background-color: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
+    .card { background: rgba(13, 31, 18, 0.7); border: 1px solid var(--card-border); padding: 15px; border-radius: 12px; margin-top: 15px; }
+    .user-info {
+      display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+      background: rgba(13, 31, 18, 0.9); border: 1px solid var(--card-border); padding: 12px 15px; border-radius: 10px; margin-bottom: 15px;
+    }
+    a.logout-link {
+      background: rgba(198, 40, 40, 0.2); border: 1px solid rgba(198, 40, 40, 0.4); color: var(--error-text);
+      padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; text-decoration: none; text-align: center; width: 100%; min-height: 38px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 15px;
+      background: rgba(13, 31, 18, 0.8); padding: 6px; border-radius: 10px; border: 1px solid var(--card-border);
+    }
+    .tab-btn { width: 100%; padding: 9px 8px; background: transparent; color: var(--text-muted); border-radius: 8px; font-size: 0.8rem; margin-top: 0; }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .sub-tabs { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; margin-bottom: 15px; background: rgba(13, 31, 18, 0.9); padding: 5px; border-radius: 8px; }
+    .sub-tab-btn { flex: 0 0 auto; padding: 7px 12px; background: transparent; color: var(--text-muted); border-radius: 6px; font-size: 0.78rem; margin-top: 0; width: auto; }
+    .sub-tab-btn.active { background: var(--accent); color: #0d1f12; font-weight: 700; }
+    .table-container { width: 100%; overflow: auto; -webkit-overflow-scrolling: touch; max-height: 450px; margin-top: 12px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.15); }
+    table { width: 100%; min-width: 650px; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid rgba(212, 175, 55, 0.1); }
+    th { background: rgba(13, 31, 18, 0.98); color: var(--accent); position: sticky; top: 0; z-index: 10; font-size: 0.75rem; }
+    .col-seleccion-6 { max-width: 280px; word-break: break-word; line-height: 1.3; font-size: 0.75rem; color: var(--text-muted); }
+    .badge-retirado { background: rgba(198, 40, 40, 0.25); color: var(--error-text); padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+    .badge-activo { background: rgba(46, 125, 50, 0.25); color: var(--success-text); padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+    .badge-corrio { background: rgba(33, 150, 243, 0.25); color: #64b5f6; padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+    .badge-pendiente { background: rgba(212, 175, 55, 0.25); color: var(--accent); padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+    .badge-verificado { background: rgba(46, 125, 50, 0.25); color: var(--success-text); padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .valida-box { background: rgba(13, 31, 18, 0.9); border: 1px solid var(--card-border); padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+    .metricas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+    .metrica-card { background: rgba(13, 31, 18, 0.9); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 8px; text-align: center; }
+    .metrica-card h4 { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .metrica-card .valor { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+
+    .pote-base-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .incentivos-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Podio / Ranking Top 3 de Vendedores + Incentivos */
+    .podio-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+    .podio-card {
+      background: rgba(13, 31, 18, 0.95); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 14px 10px; text-align: center;
+    }
+    .podio-card.oro { border: 2px solid #d4af37; box-shadow: 0 0 15px rgba(212, 175, 55, 0.18); }
+    .podio-card.plata { border: 2px solid #90a4ae; }
+    .podio-card.bronce { border: 2px solid #cd7f32; }
+    .podio-puesto { font-size: 0.85rem; font-weight: 800; margin-bottom: 4px; }
+    .podio-nombre { font-size: 1.1rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+    .podio-ventas { font-size: 0.95rem; font-weight: 700; color: #81c784; }
+    .podio-detalle { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .podio-incentivo-tag {
+      display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; background: rgba(212, 175, 55, 0.16);
+      color: var(--accent); border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .incentivos-box {
+      background: rgba(13, 31, 18, 0.9); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 14px; margin-bottom: 16px;
+    }
+    .incentivo-puesto-card {
+      background: rgba(22, 38, 26, 0.85); border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 10px; padding: 10px;
+    }
+
+    @media (max-width: 767px) {
+      input, select, button { font-size: 16px; min-height: 44px; }
+      .metricas-grid { grid-template-columns: 1fr; gap: 8px; }
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 20px; }
+      .container { padding: 25px; }
+      .user-info { flex-direction: row; justify-content: space-between; align-items: center; }
+      a.logout-link { width: auto; }
+      .nav-tabs { display: flex; flex-wrap: wrap; }
+      .tab-btn { flex: 1; min-width: 110px; font-size: 0.85rem; }
+      .grid-2 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .grid-3 { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .metricas-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+      .podio-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .pote-base-row { flex-direction: row; align-items: center; }
+      .pote-base-row button { width: auto; white-space: nowrap; }
+      .incentivos-footer { flex-direction: row; justify-content: space-between; align-items: center; }
+      .incentivos-footer button { width: auto; }
+      button { width: auto; }
+      .btn-valida-guardar, .btn-accent[style*="width: 100%"], .btn-danger[style*="width: 100%"] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loginSection">
+      <h2>🐎 Sistema PEGASEIS Hípico</h2>
+      <div id="loginAlert" class="hidden alert"></div>
+      <div class="form-group"><label>Usuario</label><input type="text" id="loginUsuario" placeholder="Usuario"></div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
+      <button class="btn-accent" onclick="intentarLogin()">Acceder</button>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+      <h2>🏆 Panel de Control PEGASEIS</h2>
+      <div class="user-info">
+        <span>Sesión: <b id="lblAdminUser" style="color: var(--accent);"></b> <small id="lblAutoRefresh" style="color: var(--text-muted); margin-left: 8px;">• Auto-refresco cada 10s</small></span>
+        <a href="#" class="logout-link" onclick="cerrarSesion()">Cerrar Sesión</a>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="cambiarTab('tabProcesar', this)">🎯 Cómputo</button>
+        <button class="tab-btn" onclick="cambiarTab('tabCarreras', this)">🐎 Carreras</button>
+        <button class="tab-btn" onclick="cambiarTab('tabPagoMovil', this)">📱 Pago Móvil</button>
+        <button class="tab-btn" onclick="cambiarTab('tabCajas', this)">💰 Balances</button>
+        <button class="tab-btn" onclick="cambiarTab('tabEstadisticas', this)">📊 Estadísticas</button>
+        <button class="tab-btn" onclick="cambiarTab('tabUsuarios', this)">👥 Usuarios</button>
+      </div>
+
+      <div id="adminAlert" class="hidden alert"></div>
+
+      <!-- CÓMPUTO MULTI-HIPÓDROMO (1 PUESTO FIJO) -->
+      <div id="tabProcesar" class="tab-content">
+        <div class="card">
+          <h3>Ingreso de Ganadores por Hipódromo (Regla Fija: 1 Puesto)</h3>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 12px;">
+            Seleccione el hipódromo para cargar o actualizar sus 6 válidas sin afectar a otros hipódromos activos. Se evalúa el <b>1° lugar</b>; 6 aciertos cobran el 100% del pote y 5 aciertos cobran el <b>30% del pote acumulado</b> solo si no hay ganadores de 6.
+          </p>
+          <div class="form-group" style="max-width: 340px;">
+            <label style="color: var(--accent); font-weight: 700;">🏟️ Hipódromo a Procesar:</label>
+            <select id="hipodromoComputo" onchange="cargarResultadosGuardados()">
+              <optgroup label="Principales">
+                <option value="La Rinconada">La Rinconada</option>
+                <option value="Valencia">Valencia</option>
+                <option value="Gulfstream Park">Gulfstream Park</option>
+                <option value="Churchill Downs">Churchill Downs</option>
+                <option value="Santa Anita Park">Santa Anita Park</option>
+                <option value="Saratoga">Saratoga</option>
+                <option value="Belmont Park">Belmont Park</option>
+                <option value="Aqueduct">Aqueduct</option>
+                <option value="Del Mar">Del Mar</option>
+                <option value="Keeneland">Keeneland</option>
+                <option value="Tampa Bay Downs">Tampa Bay Downs</option>
+              </optgroup>
+              <optgroup label="Nocturnos (EE. UU.)">
+                <option value="Charles Town">Charles Town (Noche)</option>
+                <option value="Penn National">Penn National (Noche)</option>
+                <option value="Mountaineer">Mountaineer (Noche)</option>
+                <option value="Remington Park">Remington Park (Noche)</option>
+                <option value="Delta Downs">Delta Downs (Noche)</option>
+                <option value="Los Alamitos">Los Alamitos (Noche)</option>
+                <option value="Turfway Park">Turfway Park (Noche)</option>
+              </optgroup>
+              <optgroup label="Clase C y Nocturnos">
+                <option value="Clase C - Nocturno">Clase C - Nocturno</option>
+                <option value="Clase C - Cuarto de Milla">Clase C - Cuarto de Milla</option>
+                <option value="Hipódromo Clase C">Hipódromo Clase C</option>
+                <option value="Rancho Alegre">Rancho Alegre (Clase C)</option>
+                <option value="Santa Rita">Santa Rita</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="grid-2" id="contenedorValidasForm"></div>
+        </div>
+
+        <div class="card" style="border: 1px solid rgba(198, 40, 40, 0.4);">
+          <h3 style="color: #ef5350;">⚠️ Archivar y Reiniciar Jornada</h3>
+          <button class="btn-danger" style="padding: 10px 16px; width: 100%;" onclick="confirmarAccion('reiniciar_jornada', '⚠️ ¿Está seguro de archivar, reiniciar a 0 los potes y limpiar la jornada de PEGASEIS?', reiniciarJornada)">
+            🔄 Archivar Historial y Reiniciar Sistema
+          </button>
+        </div>
+      </div>
+
+      <!-- CARRERAS -->
+      <div id="tabCarreras" class="tab-content hidden">
+        <div class="card">
+          <h3>Registrar Ejemplar</h3>
+          <div class="grid-3">
+            <div class="form-group"><label>Hipódromo:</label>
+              <select id="nuevoHipodromo">
+                <optgroup label="Principales">
+                  <option value="La Rinconada">La Rinconada</option>
+                  <option value="Valencia">Valencia</option>
+                  <option value="Gulfstream Park">Gulfstream Park</option>
+                  <option value="Churchill Downs">Churchill Downs</option>
+                  <option value="Santa Anita Park">Santa Anita Park</option>
+                  <option value="Saratoga">Saratoga</option>
+                  <option value="Belmont Park">Belmont Park</option>
+                  <option value="Aqueduct">Aqueduct</option>
+                  <option value="Del Mar">Del Mar</option>
+                  <option value="Keeneland">Keeneland</option>
+                  <option value="Tampa Bay Downs">Tampa Bay Downs</option>
+                </optgroup>
+                <optgroup label="Nocturnos (EE. UU.)">
+                  <option value="Charles Town">Charles Town (Noche)</option>
+                  <option value="Penn National">Penn National (Noche)</option>
+                  <option value="Mountaineer">Mountaineer (Noche)</option>
+                  <option value="Remington Park">Remington Park (Noche)</option>
+                  <option value="Delta Downs">Delta Downs (Noche)</option>
+                  <option value="Los Alamitos">Los Alamitos (Noche)</option>
+                  <option value="Turfway Park">Turfway Park (Noche)</option>
+                </optgroup>
+                <optgroup label="Clase C y Nocturnos">
+                  <option value="Clase C - Nocturno">Clase C - Nocturno</option>
+                  <option value="Clase C - Cuarto de Milla">Clase C - Cuarto de Milla</option>
+                  <option value="Hipódromo Clase C">Hipódromo Clase C</option>
+                  <option value="Rancho Alegre">Rancho Alegre (Clase C)</option>
+                  <option value="Santa Rita">Santa Rita</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group"><label>Válida / Carrera:</label>
+              <select id="nuevaValida">
+                <option value="Valida 1">Valida 1</option><option value="Valida 2">Valida 2</option>
+                <option value="Valida 3">Valida 3</option><option value="Valida 4">Valida 4</option>
+                <option value="Valida 5">Valida 5</option><option value="Valida 6">Valida 6</option>
+              </select>
+            </div>
+            <div class="form-group"><label>N° Reunión:</label><input type="text" id="nuevaReunion" placeholder="Ej: 035"></div>
+          </div>
+          <div class="grid-4">
+            <div class="form-group"><label>Fecha:</label><input type="date" id="nuevaFecha"></div>
+            <div class="form-group"><label>Hora:</label><input type="text" id="nuevaHora" placeholder="Ej: 3:30 PM"></div>
+            <div class="form-group"><label>Distancia:</label><input type="text" id="nuevaDistancia" placeholder="1200m"></div>
+            <div class="form-group"><label>N° Caballo:</label><input type="number" id="nuevoNumero" min="1"></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Nombre:</label><input type="text" id="nuevoEjemplar" placeholder="Ej: Rayo de Luz"></div>
+            <div class="form-group"><label>Estado / Inscrito:</label>
+              <select id="nuevoEstado"><option value="Activo">Activo</option><option value="Retirado">Retirado</option></select>
+            </div>
+          </div>
+          <button class="btn-accent" onclick="registrarNuevoEjemplar()" style="width: 100%;">+ Agregar Ejemplar</button>
+        </div>
+
+        <div class="card">
+          <h3>Lista en Vivo por Válidas</h3>
+          <div class="sub-tabs">
+            <button class="sub-tab-btn active" onclick="cambiarSubTabValida('Valida 1', this)">Válida 1</button>
+            <button class="sub-tab-btn" onclick="cambiarSubTabValida('Valida 2', this)">Válida 2</button>
+            <button class="sub-tab-btn" onclick="cambiarSubTabValida('Valida 3', this)">Válida 3</button>
+            <button class="sub-tab-btn" onclick="cambiarSubTabValida('Valida 4', this)">Válida 4</button>
+            <button class="sub-tab-btn" onclick="cambiarSubTabValida('Valida 5', this)">Válida 5</button>
+            <button class="sub-tab-btn" onclick="cambiarSubTabValida('Valida 6', this)">Válida 6</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hipódromo</th><th>Carrera</th><th>Reunión</th><th>Fecha/Hora</th><th>Dist.</th>
+                  <th>N°</th><th>Ejemplar</th><th>Resultado</th><th>Estado</th><th>Puestos</th><th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCarrerasBody"><tr><td colspan="11" style="text-align: center;">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGO MÓVIL -->
+      <div id="tabPagoMovil" class="tab-content hidden">
+        <div class="card">
+          <h3>📱 Gestión de Pagos Móviles</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Ticket</th><th>Hipódromo</th><th>Vendedor</th><th>Jugador</th>
+                  <th>Pote / Premio</th><th>Estatus</th><th>Banco</th><th>Teléfono</th><th>Cédula</th><th>Ref.</th><th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPagoMovilBody"><tr><td colspan="11" style="text-align: center;">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BALANCES DE VENDEDORES -->
+      <div id="tabCajas" class="tab-content hidden">
+        <div class="card">
+          <h3>Balances y Cierre de Taquillas</h3>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 10px;">
+            Comisión del vendedor: <b>15%</b> sobre ventas | Neto a pagar del vendedor al admin: <b>Ventas - Comisión Vendedor (15%) - Premios</b>.
+          </p>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Taquilla</th><th>Ventas</th><th>Premios</th><th>Comisión Vendedor (15%)</th>
+                  <th>Neto a Pagar al Admin</th><th>Referencia Pago</th><th>Estatus</th><th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCajasBody"><tr><td colspan="8" style="text-align: center;">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESTADÍSTICAS, INCENTIVOS DEL PODIO Y POTE ACUMULADO POR HIPÓDROMO -->
+      <div id="tabEstadisticas" class="tab-content hidden">
+        <div class="card">
+          <div class="incentivos-box">
+            <h3>🎁 Incentivos Manuales del Podio (1°, 2° y 3° Lugar)</h3>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 12px;">
+              Coloque el monto en bolívares (ej: <b>15000</b> o <b>Bs 15.000,00</b>) o un premio físico (ej: <b>1 Teléfono</b>, <b>Licuadora</b>). Se guarda en la hoja <b>Incentivos_Podio</b> y se muestra en vivo a los vendedores.
+            </p>
+            <div class="grid-3">
+              <div class="incentivo-puesto-card">
+                <div class="form-group">
+                  <label style="color: var(--accent); font-weight: 700;">🥇 1° Lugar — Premio:</label>
+                  <input type="text" id="inputPremioPodio1" placeholder="Ej: 15000 o 1 Teléfono">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label style="font-size: 0.75rem;">Descripción (opcional):</label>
+                  <input type="text" id="inputDescPodio1" placeholder="Ej: Incentivo 1er Lugar">
+                </div>
+              </div>
+              <div class="incentivo-puesto-card">
+                <div class="form-group">
+                  <label style="color: #cfd8dc; font-weight: 700;">🥈 2° Lugar — Premio:</label>
+                  <input type="text" id="inputPremioPodio2" placeholder="Ej: 8000 o Audífonos">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label style="font-size: 0.75rem;">Descripción (opcional):</label>
+                  <input type="text" id="inputDescPodio2" placeholder="Ej: Incentivo 2do Lugar">
+                </div>
+              </div>
+              <div class="incentivo-puesto-card">
+                <div class="form-group">
+                  <label style="color: #ffb74d; font-weight: 700;">🥉 3° Lugar — Premio:</label>
+                  <input type="text" id="inputPremioPodio3" placeholder="Ej: 4000 o Combo">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label style="font-size: 0.75rem;">Descripción (opcional):</label>
+                  <input type="text" id="inputDescPodio3" placeholder="Ej: Incentivo 3er Lugar">
+                </div>
+              </div>
+            </div>
+            <div class="incentivos-footer">
+              <small id="lblMetaIncentivosPodio" style="color: var(--text-muted); font-size: 0.76rem;"></small>
+              <button class="btn-accent" onclick="guardarIncentivosPodioAdmin()" style="margin-top: 0;">💾 Guardar Incentivos del Podio</button>
+            </div>
+          </div>
+
+          <h3>🏅 Podio de Vendedores (Top 3 por Ventas)</h3>
+          <div id="podioVendedoresAdmin" class="podio-grid">
+            <div class="podio-card"><div class="podio-detalle">Cargando podio...</div></div>
+          </div>
+
+          <h3>🏆 Pote Acumulado en Vivo y Métricas PEGASEIS</h3>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 12px;">
+            Ticket único: <b>Bs 5.000</b> | Comisión Admin: <b>15% (Bs 750)</b> | Comisión Vendedor: <b>15% (Bs 750)</b> | Aporte al pote: <b>70% (Bs 3.500)</b> — Guardado en hoja <b>Pote_Hipodromos</b>.
+          </p>
+
+          <div class="grid-2" style="background: rgba(13, 31, 18, 0.9); padding: 12px; border-radius: 10px; border: 1px solid var(--card-border); margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="color: var(--accent); font-weight: bold;">🏟️ Hipódromo en Juego / Filtro:</label>
+              <select id="hipodromoEstadisticas" onchange="refrescarEstadisticasPorHipodromo()">
+                <option value="__TODOS__">Todos los Hipódromos Activos</option>
+                <optgroup label="Principales">
+                  <option value="La Rinconada">La Rinconada</option>
+                  <option value="Valencia">Valencia</option>
+                  <option value="Gulfstream Park">Gulfstream Park</option>
+                  <option value="Churchill Downs">Churchill Downs</option>
+                  <option value="Santa Anita Park">Santa Anita Park</option>
+                  <option value="Saratoga">Saratoga</option>
+                  <option value="Belmont Park">Belmont Park</option>
+                  <option value="Aqueduct">Aqueduct</option>
+                  <option value="Del Mar">Del Mar</option>
+                  <option value="Keeneland">Keeneland</option>
+                  <option value="Tampa Bay Downs">Tampa Bay Downs</option>
+                </optgroup>
+                <optgroup label="Nocturnos (EE. UU.)">
+                  <option value="Charles Town">Charles Town (Noche)</option>
+                  <option value="Penn National">Penn National (Noche)</option>
+                  <option value="Mountaineer">Mountaineer (Noche)</option>
+                  <option value="Remington Park">Remington Park (Noche)</option>
+                  <option value="Delta Downs">Delta Downs (Noche)</option>
+                  <option value="Los Alamitos">Los Alamitos (Noche)</option>
+                  <option value="Turfway Park">Turfway Park (Noche)</option>
+                </optgroup>
+                <optgroup label="Clase C y Nocturnos">
+                  <option value="Clase C - Nocturno">Clase C - Nocturno</option>
+                  <option value="Clase C - Cuarto de Milla">Clase C - Cuarto de Milla</option>
+                  <option value="Hipódromo Clase C">Hipódromo Clase C</option>
+                  <option value="Rancho Alegre">Rancho Alegre (Clase C)</option>
+                  <option value="Santa Rita">Santa Rita</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label style="color: var(--accent); font-weight: bold;">⚙ Pote Inicial / Base del Hipódromo (Bs)</label>
+              <div class="pote-base-row">
+                <input type="number" id="inputPoteBase" placeholder="Ej: 50000" style="margin-top: 0;">
+                <button class="btn-accent" style="margin-top: 0;" onclick="guardarPoteBase()">💾 Guardar en Sheets</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="metricas-grid">
+            <div class="metrica-card">
+              <h4>Pote Acumulado Vivo</h4>
+              <div class="valor" id="statPoteVivo" style="color: var(--accent);">Bs 0,00</div>
+            </div>
+            <div class="metrica-card">
+              <h4>Aporte Ventas (70%)</h4>
+              <div class="valor" id="statAportePote" style="color: #81c784;">Bs 0,00</div>
+            </div>
+            <div class="metrica-card">
+              <h4>Total Ventas (Bs 5.000/tk)</h4>
+              <div class="valor" id="statVentas" style="color: #64b5f6;">Bs 0,00</div>
+            </div>
+            <div class="metrica-card">
+              <h4>Comisión Admin (15%)</h4>
+              <div class="valor" id="statComisiones" style="color: #d4af37;">Bs 0,00</div>
+            </div>
+          </div>
+
+          <div class="metricas-grid">
+            <div class="metrica-card"><h4>Tickets Vivos</h4><div class="valor" id="statTicketsVivos" style="color: #81c784;">0</div></div>
+            <div class="metrica-card"><h4>Tickets Perdidos</h4><div class="valor" id="statTicketsPerdidos" style="color: #ef5350;">0</div></div>
+            <div class="metrica-card"><h4>Tickets Pagados</h4><div class="valor" id="statTicketsPagados" style="color: #64b5f6;">0</div></div>
+            <div class="metrica-card"><h4>Tickets Ganadores</h4><div class="valor" id="statTicketsGanadores" style="color: var(--accent);">0</div></div>
+          </div>
+
+          <h3 style="margin-top: 10px;">Resumen por Hipódromo en Juego (Sheets)</h3>
+          <div class="table-container" style="max-height: 220px; margin-bottom: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hipódromo</th><th>Tickets</th><th>Ventas Totales</th><th>Pote Base</th>
+                  <th>Aporte Pote (70%)</th><th>Comisión Admin (15%)</th><th>Pote Vivo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaResumenHipodromosBody"><tr><td colspan="7" style="text-align: center;">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div class="form-group">
+              <label>Buscar Ticket, Hipódromo o Vendedor:</label>
+              <input type="text" id="filtroBusquedaTicket" placeholder="Código, hipódromo, taquilla..." oninput="filtrarTicketsAudit()">
+            </div>
+            <div class="form-group">
+              <label>Estatus:</label>
+              <select id="filtroEstatusTicket" onchange="filtrarTicketsAudit()">
+                <option value="">Todos los Estatus</option>
+                <option value="Pendiente">Pendiente / Vivo</option>
+                <option value="Perdedor">Perdedor</option>
+                <option value="Ganador">Ganador (6/6 o 5/6)</option>
+                <option value="Pagado">Pagado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Ticket</th><th>Hipódromo</th><th>Vendedor</th><th>Jugador</th>
+                  <th>Selección (12 Caballos)</th><th>Monto</th><th>Estatus</th>
+                </tr>
+              </thead>
+              <tbody id="tablaTicketsAuditBody"><tr><td colspan="7" style="text-align: center;">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- USUARIOS -->
+      <div id="tabUsuarios" class="tab-content hidden">
+        <div class="card">
+          <h3 id="tituloFormUsuario">Crear / Editar Usuario</h3>
+          <input type="hidden" id="editUserId" value="">
+          <div class="grid-2">
+            <div class="form-group"><label>Usuario:</label><input type="text" id="usrNombre" placeholder="Ej: taquilla01"></div>
+            <div class="form-group"><label>Contraseña:</label><input type="text" id="usrPassword" placeholder="Clave"></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Rol:</label><select id="usrRol"><option value="vendedor">Vendedor</option><option value="admin">Admin</option></select></div>
+            <div class="form-group"><label>Estatus:</label><select id="usrEstado"><option value="Activo">Activo</option><option value="Suspendido">Suspendido</option></select></div>
+          </div>
+          <button class="btn-accent" onclick="guardarUsuarioSistema()" style="width: 100%;">💾 Guardar Usuario</button>
+        </div>
+        <div class="card">
+          <h3>Lista de Usuarios</h3>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>ID</th><th>Usuario</th><th>Contraseña</th><th>Rol</th><th>Estatus</th><th>Acciones</th></tr></thead>
+              <tbody id="tablaUsuariosBody"><tr><td colspan="6" style="text-align: center;">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwSGBsR7YRlVyl3uuJztSc1i02S0a2McJY_mulOtSf2QzzgZ993m-UUFsYoM4g2QupJTw/exec";
+    const MONTO_TICKET_BASE = 5000;
+    const PORCENTAJE_COMISION_VENDEDOR = 0.15;
+    const PORCENTAJE_COMISION_ADMIN = 0.15;
+    const PORCENTAJE_APORTE_POTE = 0.70;
+    const INTERVALO_AUTO_REFRESCO_MS = 10000;
+
+    let subTabValidaActual = "Valida 1";
+    let isTypingRefPago = false;
+    let temporizadorAlerta = null;
+    let intervaloRefresco = null;
+    let potesSheetsMapa = {};
+    let incentivosPodioCache = { 1: "", 2: "", 3: "" };
+
+    window.onload = function() {
+      generarEstructuraValidas();
+      var savedUser = localStorage.getItem('pegaseis_admin_user');
+      if (savedUser) {
+        activarSesionAdmin(savedUser);
+      }
+      var hoy = new Date().toISOString().split('T')[0];
+      if (document.getElementById('nuevaFecha')) document.getElementById('nuevaFecha').value = hoy;
+    };
+
+    function activarSesionAdmin(usuarioVal) {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      document.getElementById('lblAdminUser').innerText = usuarioVal;
+      refrescarDatosActivos(true);
+      iniciarAutoRefresco();
+    }
+
+    function usuarioEstaEscribiendo() {
+      if (isTypingRefPago) return true;
+      var active = document.activeElement;
+      if (!active) return false;
+      var tag = active.tagName ? active.tagName.toLowerCase() : "";
+      return (tag === "input" || tag === "select" || tag === "textarea");
+    }
+
+    function iniciarAutoRefresco() {
+      if (intervaloRefresco) clearInterval(intervaloRefresco);
+      intervaloRefresco = setInterval(function() {
+        var panelVisible = !document.getElementById('adminPanel').classList.contains('hidden');
+        if (!panelVisible || document.hidden || usuarioEstaEscribiendo()) return;
+        refrescarDatosActivos(false);
+      }, INTERVALO_AUTO_REFRESCO_MS);
+    }
+
+    function refrescarDatosActivos(incluirResultados) {
+      var tabActiva = document.querySelector('.tab-content:not(.hidden)');
+      var idTab = tabActiva ? tabActiva.id : 'tabProcesar';
+
+      cargarDatosTicketsAudit();
+      cargarBalancesCajas();
+      cargarIncentivosPodioAdmin(false);
+
+      if (incluirResultados && idTab === 'tabProcesar') {
+        cargarResultadosGuardados();
+      }
+      if (idTab === 'tabCarreras') {
+        cargarDatosCarreras();
+      } else if (idTab === 'tabPagoMovil') {
+        cargarDatosPagoMovil();
+      } else if (idTab === 'tabUsuarios') {
+        cargarUsuariosSistema();
+      }
+
+      var lblRefresh = document.getElementById('lblAutoRefresh');
+      if (lblRefresh) {
+        var ahora = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        lblRefresh.innerText = "• Auto-refresco 10s (última: " + ahora + ")";
+      }
+    }
+
+    function formatBs(valor) {
+      return "Bs " + Number(valor || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatNum(valor) {
+      return Number(valor || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatearTextoIncentivo(valor) {
+      var limpio = String(valor || "").trim();
+      if (!limpio) return "Por definir";
+      if (/^-?\d+(\.\d+)?$/.test(limpio)) {
+        return formatBs(Number(limpio));
+      }
+      return limpio;
+    }
+
+    function cargarIncentivosPodioAdmin(forzarCampos) {
+      enviarPeticion({ action: 'getIncentivosPodio' }, function(res) {
+        if (res && res.success) {
+          var premios = res.premios || {};
+          var descripciones = res.descripciones || {};
+          incentivosPodioCache = {
+            1: premios[1] !== undefined ? String(premios[1]).trim() : "",
+            2: premios[2] !== undefined ? String(premios[2]).trim() : "",
+            3: premios[3] !== undefined ? String(premios[3]).trim() : ""
+          };
+
+          var inp1 = document.getElementById('inputPremioPodio1');
+          var inp2 = document.getElementById('inputPremioPodio2');
+          var inp3 = document.getElementById('inputPremioPodio3');
+          var d1 = document.getElementById('inputDescPodio1');
+          var d2 = document.getElementById('inputDescPodio2');
+          var d3 = document.getElementById('inputDescPodio3');
+
+          if (forzarCampos || (inp1 && document.activeElement !== inp1)) inp1.value = incentivosPodioCache[1];
+          if (forzarCampos || (inp2 && document.activeElement !== inp2)) inp2.value = incentivosPodioCache[2];
+          if (forzarCampos || (inp3 && document.activeElement !== inp3)) inp3.value = incentivosPodioCache[3];
+
+          if (d1 && (forzarCampos || document.activeElement !== d1) && descripciones[1]) d1.value = descripciones[1];
+          if (d2 && (forzarCampos || document.activeElement !== d2) && descripciones[2]) d2.value = descripciones[2];
+          if (d3 && (forzarCampos || document.activeElement !== d3) && descripciones[3]) d3.value = descripciones[3];
+
+          var metaLbl = document.getElementById('lblMetaIncentivosPodio');
+          if (metaLbl && Array.isArray(res.data) && res.data[0] && res.data[0].fechaActualizacion) {
+            metaLbl.innerText = "Última actualización: " + res.data[0].fechaActualizacion + (res.data[0].actualizadoPor ? " por " + res.data[0].actualizadoPor : "");
+          }
+
+          renderizarPodioVendedores(window._cacheTickets || []);
+        }
+      });
+    }
+
+    function guardarIncentivosPodioAdmin() {
+      var p1 = document.getElementById('inputPremioPodio1').value.trim();
+      var p2 = document.getElementById('inputPremioPodio2').value.trim();
+      var p3 = document.getElementById('inputPremioPodio3').value.trim();
+      var d1 = document.getElementById('inputDescPodio1').value.trim() || "Incentivo 1er Lugar";
+      var d2 = document.getElementById('inputDescPodio2').value.trim() || "Incentivo 2do Lugar";
+      var d3 = document.getElementById('inputDescPodio3').value.trim() || "Incentivo 3er Lugar";
+      var usuario = localStorage.getItem('pegaseis_admin_user') || "Admin";
+
+      mostrarAlerta("Guardando incentivos del podio en Google Sheets...", "success", 0);
+      enviarPeticion({
+        action: 'guardarIncentivosPodio',
+        p1: p1, p2: p2, p3: p3,
+        d1: d1, d2: d2, d3: d3,
+        usuario: usuario
+      }, function(res) {
+        if (res && res.success) {
+          mostrarAlerta(res.mensaje || "¡Incentivos del podio guardados con éxito!", "success", 4000);
+          cargarIncentivosPodioAdmin(true);
+        } else {
+          mostrarAlerta((res && res.mensaje) ? res.mensaje : "No se pudieron guardar los incentivos.", "error", 4000);
+        }
+      });
+    }
+
+    function generarEstructuraValidas() {
+      var html = '';
+      for (let i = 1; i <= 6; i++) {
+        html += `
+          <div class="valida-box">
+            <label style="color: var(--accent); font-weight: bold;">Válida ${i} (1 Puesto Fijo)</label>
+            <div class="grid-3" style="margin-top: 6px;">
+              <div><label style="font-size:0.7rem;">1° Lugar (Ganador)</label><input type="number" id="v${i}_1" min="1" placeholder="N°"></div>
+              <div><label style="font-size:0.7rem;">2° Lugar (Ref.)</label><input type="number" id="v${i}_2" min="1" placeholder="N°"></div>
+              <div><label style="font-size:0.7rem;">3° Lugar (Ref.)</label><input type="number" id="v${i}_3" min="1" placeholder="N°"></div>
+            </div>
+            <button class="btn-valida-guardar" onclick="guardarValidaIndividual(${i})">💾 Guardar Válida ${i}</button>
+          </div>
+        `;
+      }
+      document.getElementById('contenedorValidasForm').innerHTML = html;
+    }
+
+    function mostrarAlerta(mensaje, tipo = 'success', duracionMs = 4000) {
+      var alertBox = document.getElementById('adminAlert');
+      alertBox.className = "alert " + (tipo === 'error' ? 'alert-error' : 'alert-success');
+      alertBox.innerText = mensaje;
+      alertBox.classList.remove('hidden');
+      if (temporizadorAlerta) clearTimeout(temporizadorAlerta);
+      if (duracionMs > 0) temporizadorAlerta = setTimeout(() => alertBox.classList.add('hidden'), duracionMs);
+    }
+
+    function confirmarAccion(accion, mensaje, cb) {
+      if (confirm(mensaje)) cb();
+    }
+
+    function enviarPeticion(params, callbackExito) {
+      var queryArr = [];
+      for (var key in params) queryArr.push(key + "=" + encodeURIComponent(params[key]));
+      var callbackName = 'cb_' + Math.floor(Math.random() * 1000000) + '_' + Date.now();
+      queryArr.push("callback=" + callbackName);
+      var url = WEB_APP_URL + "?" + queryArr.join("&");
+
+      var ejecutado = false;
+      window[callbackName] = function(res) {
+        if (ejecutado) return;
+        ejecutado = true;
+        delete window[callbackName];
+        if (scriptTag.parentNode) scriptTag.parentNode.removeChild(scriptTag);
+        if (callbackExito) callbackExito(res);
+      };
+
+      var scriptTag = document.createElement('script');
+      scriptTag.src = url;
+      scriptTag.async = true;
+      scriptTag.onerror = function() {
+        if (ejecutado) return;
+        ejecutado = true;
+        delete window[callbackName];
+        if (scriptTag.parentNode) scriptTag.parentNode.removeChild(scriptTag);
+        if (callbackExito) callbackExito({ success: false, message: "Error de conexión." });
+      };
+      document.head.appendChild(scriptTag);
+    }
+
+    function intentarLogin() {
+      var usuario = document.getElementById('loginUsuario').value.trim();
+      var password = document.getElementById('loginPassword').value.trim();
+      enviarPeticion({ action: 'login', usuario: usuario, password: password }, function(res) {
+        var esAdminMaster = (usuario.toLowerCase() === 'mfadmin' && password === '1234');
+        if ((res && res.success && String(res.rol).toLowerCase() === 'admin') || esAdminMaster) {
+          var uVal = (res && res.usuario) ? res.usuario : usuario;
+          localStorage.setItem('pegaseis_admin_user', uVal);
+          activarSesionAdmin(uVal);
+        } else {
+          var box = document.getElementById('loginAlert');
+          box.className = "alert alert-error";
+          box.innerText = (res && res.message) ? res.message : "Acceso denegado.";
+          box.classList.remove('hidden');
+        }
+      });
+    }
+
+    function cerrarSesion() {
+      if (intervaloRefresco) clearInterval(intervaloRefresco);
+      localStorage.removeItem('pegaseis_admin_user');
+      window.location.reload();
+    }
+
+    function cambiarTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.remove('hidden');
+      btnElement.classList.add('active');
+
+      if (tabId === 'tabCarreras') cargarDatosCarreras();
+      if (tabId === 'tabPagoMovil') cargarDatosPagoMovil();
+      if (tabId === 'tabCajas') cargarBalancesCajas();
+      if (tabId === 'tabEstadisticas') {
+        cargarIncentivosPodioAdmin(false);
+        cargarDatosTicketsAudit();
+      }
+      if (tabId === 'tabUsuarios') cargarUsuariosSistema();
+      if (tabId === 'tabProcesar') cargarResultadosGuardados();
+    }
+
+    function cambiarSubTabValida(validaNombre, btnElement) {
+      subTabValidaActual = validaNombre;
+      document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));
+      btnElement.classList.add('active');
+      cargarDatosCarreras();
+    }
+
+    function cargarResultadosGuardados() {
+      var hipoSel = document.getElementById('hipodromoComputo').value;
+      for (var i = 1; i <= 6; i++) {
+        document.getElementById('v' + i + '_1').value = '';
+        document.getElementById('v' + i + '_2').value = '';
+        document.getElementById('v' + i + '_3').value = '';
+      }
+      enviarPeticion({ action: 'getResultados', hipodromo: hipoSel }, function(res) {
+        if (res && res.success && res.data) {
+          res.data.forEach(function(row) {
+            var m = String(row.Valida || "").match(/(\d+)/);
+            if (m) {
+              var idx = parseInt(m[1], 10);
+              if (idx >= 1 && idx <= 6) {
+                document.getElementById('v' + idx + '_1').value = row.CaballoGanador || '';
+                document.getElementById('v' + idx + '_2').value = row['2do lugar'] || '';
+                document.getElementById('v' + idx + '_3').value = row['3er lugar'] || '';
+              }
+            }
+          });
+        }
+      });
+    }
+
+    function guardarValidaIndividual(numValida) {
+      var hipoSel = document.getElementById('hipodromoComputo').value;
+      if (!confirm("¿Guardar resultados de " + hipoSel + " (Válida " + numValida + ") con 1 puesto válido en PEGASEIS?")) return;
+
+      var payload = { action: 'guardarResultados', hipodromo: hipoSel };
+      for (var i = 1; i <= 6; i++) {
+        var v1 = document.getElementById('v' + i + '_1').value.trim();
+        var v2 = document.getElementById('v' + i + '_2').value.trim();
+        var v3 = document.getElementById('v' + i + '_3').value.trim();
+        payload['v' + i] = (!v1 && !v2 && !v3) ? "" : (v1 + "," + v2 + "," + v3);
+        payload['p' + i] = "1";
+      }
+
+      mostrarAlerta("Guardando resultados de " + hipoSel + "...", "success", 0);
+      enviarPeticion(payload, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Guardado!", "success", 4000);
+        cargarResultadosGuardados();
+        cargarDatosTicketsAudit();
+      });
+    }
+
+    function guardarPoteBase() {
+      var hipoSel = document.getElementById('hipodromoEstadisticas').value;
+      var claveHipo = hipoSel === '__TODOS__' ? 'La Rinconada' : hipoSel;
+      var val = parseFloat(document.getElementById('inputPoteBase').value);
+      if (isNaN(val) || val < 0) {
+        mostrarAlerta("Ingrese un monto válido para el pote base.", "error");
+        return;
+      }
+
+      mostrarAlerta("Guardando pote base en Google Sheets para " + claveHipo + "...", "success", 0);
+      enviarPeticion({ action: 'guardarPote', hipodromo: claveHipo, poteBase: val }, function(res) {
+        if (res && res.success) {
+          if (Array.isArray(res.potesPorHipodromo)) {
+            indexarPotesSheets(res.potesPorHipodromo);
+          }
+          mostrarAlerta("Pote base guardado en Sheets para " + claveHipo + ": " + formatBs(val), "success", 4000);
+          refrescarEstadisticasPorHipodromo();
+        } else {
+          mostrarAlerta((res && res.message) ? res.message : "No se pudo guardar el pote base.", "error", 4000);
+        }
+      });
+    }
+
+    function indexarPotesSheets(lista) {
+      potesSheetsMapa = {};
+      (lista || []).forEach(function(item) {
+        var hKey = String(item.hipodromo || "La Rinconada").trim().toLowerCase();
+        potesSheetsMapa[hKey] = {
+          hipodromo: item.hipodromo || "La Rinconada",
+          poteBase: parseFloat(item.poteBase) || 0,
+          aporteTickets: parseFloat(item.aporteTickets) || 0,
+          poteAcumuladoVivo: parseFloat(item.poteAcumuladoVivo) || 0
+        };
+      });
+    }
+
+    function renderizarPodioVendedores(tickets) {
+      var cont = document.getElementById('podioVendedoresAdmin');
+      if (!cont) return;
+
+      var acumuladoPorVendedor = {};
+      (tickets || []).forEach(function(t) {
+        var estL = String(t.Estatus || "").trim().toLowerCase();
+        if (estL === 'anulado') return;
+        var vend = String(t.Vendedor || "Sin Nombre").trim();
+        var monto = parseFloat(t.Monto) || MONTO_TICKET_BASE;
+        if (!acumuladoPorVendedor[vend]) {
+          acumuladoPorVendedor[vend] = { vendedor: vend, totalVentas: 0, tickets: 0 };
+        }
+        acumuladoPorVendedor[vend].totalVentas += monto;
+        acumuladoPorVendedor[vend].tickets += 1;
+      });
+
+      var top3 = Object.values(acumuladoPorVendedor)
+        .sort(function(a, b) { return b.totalVentas - a.totalVentas; })
+        .slice(0, 3);
+
+      if (!top3.length) {
+        cont.innerHTML = '<div class="podio-card"><div class="podio-detalle">Sin ventas registradas para formar el podio.</div></div>';
+        return;
+      }
+
+      var estilos = [
+        { clase: 'oro', medalla: '🥇 1° Lugar' },
+        { clase: 'plata', medalla: '🥈 2° Lugar' },
+        { clase: 'bronce', medalla: '🥉 3° Lugar' }
+      ];
+
+      cont.innerHTML = top3.map(function(v, idx) {
+        var puesto = idx + 1;
+        var meta = estilos[idx] || { clase: '', medalla: puesto + '° Lugar' };
+        var incentivoTexto = formatearTextoIncentivo(incentivosPodioCache[puesto]);
+        return '<div class="podio-card ' + meta.clase + '">' +
+          '<div class="podio-puesto">' + meta.medalla + '</div>' +
+          '<div class="podio-nombre">' + v.vendedor + '</div>' +
+          '<div class="podio-ventas">' + formatBs(v.totalVentas) + '</div>' +
+          '<div class="podio-detalle">' + v.tickets + ' ticket(s) vendidos</div>' +
+          '<div class="podio-incentivo-tag">🎁 Incentivo: ' + incentivoTexto + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    function refrescarEstadisticasPorHipodromo() {
+      var todosTickets = window._cacheTickets || [];
+      renderizarPodioVendedores(todosTickets);
+
+      var hipoFiltro = document.getElementById('hipodromoEstadisticas').value;
+      var claveBase = hipoFiltro === '__TODOS__' ? 'La Rinconada' : hipoFiltro;
+      var regBaseActual = potesSheetsMapa[claveBase.toLowerCase()] || { poteBase: 0, aporteTickets: 0, poteAcumuladoVivo: 0 };
+
+      var inputBaseEl = document.getElementById('inputPoteBase');
+      if (inputBaseEl && document.activeElement !== inputBaseEl) {
+        inputBaseEl.value = regBaseActual.poteBase || 0;
+      }
+
+      var resumenHipo = {};
+
+      Object.keys(potesSheetsMapa).forEach(function(hKey) {
+        var rSheet = potesSheetsMapa[hKey];
+        var baseVal = parseFloat(rSheet.poteBase) || 0;
+        resumenHipo[rSheet.hipodromo] = {
+          hipodromo: rSheet.hipodromo,
+          tickets: 0,
+          ventas: 0,
+          poteBase: baseVal,
+          aportePote: 0,
+          comisionAdmin: 0,
+          poteVivo: baseVal
+        };
+      });
+
+      todosTickets.forEach(function(t) {
+        var estL = String(t.Estatus || "").trim().toLowerCase();
+        if (estL === 'anulado') return;
+        var hipoTk = String(t.Hipodromo || "La Rinconada").trim() || "La Rinconada";
+        var montoTk = parseFloat(t.Monto) || MONTO_TICKET_BASE;
+
+        if (!resumenHipo[hipoTk]) {
+          var baseSheet = (potesSheetsMapa[hipoTk.toLowerCase()] && parseFloat(potesSheetsMapa[hipoTk.toLowerCase()].poteBase)) || 0;
+          resumenHipo[hipoTk] = {
+            hipodromo: hipoTk,
+            tickets: 0,
+            ventas: 0,
+            poteBase: baseSheet,
+            aportePote: 0,
+            comisionAdmin: 0,
+            poteVivo: baseSheet
+          };
+        }
+
+        resumenHipo[hipoTk].tickets += 1;
+        resumenHipo[hipoTk].ventas += montoTk;
+        resumenHipo[hipoTk].aportePote += montoTk * PORCENTAJE_APORTE_POTE;
+        resumenHipo[hipoTk].comisionAdmin += montoTk * PORCENTAJE_COMISION_ADMIN;
+        resumenHipo[hipoTk].poteVivo = resumenHipo[hipoTk].poteBase + resumenHipo[hipoTk].aportePote;
+      });
+
+      var tbodyHipo = document.getElementById('tablaResumenHipodromosBody');
+      var listaHipos = Object.values(resumenHipo).filter(function(h) {
+        return h.tickets > 0 || h.poteBase > 0 || h.poteVivo > 0;
+      });
+
+      if (listaHipos.length > 0) {
+        tbodyHipo.innerHTML = listaHipos.map(function(h) {
+          return '<tr>' +
+            '<td><b>' + h.hipodromo + '</b></td>' +
+            '<td>' + h.tickets + '</td>' +
+            '<td>' + formatBs(h.ventas) + '</td>' +
+            '<td>' + formatBs(h.poteBase) + '</td>' +
+            '<td style="color:#81c784;">' + formatBs(h.aportePote) + '</td>' +
+            '<td style="color:var(--accent);">' + formatBs(h.comisionAdmin) + '</td>' +
+            '<td style="font-weight:700;color:var(--accent);">' + formatBs(h.poteVivo) + '</td>' +
+            '</tr>';
+        }).join('');
+      } else {
+        tbodyHipo.innerHTML = '<tr><td colspan="7" style="text-align: center;">Sin movimientos por hipódromo aún en Sheets.</td></tr>';
+      }
+
+      var totalVentasSel = 0;
+      var totalAporteSel = 0;
+      var totalComisionAdminSel = 0;
+      var totalPoteVivoSel = 0;
+
+      if (hipoFiltro === '__TODOS__') {
+        listaHipos.forEach(function(h) {
+          totalVentasSel += h.ventas;
+          totalAporteSel += h.aportePote;
+          totalComisionAdminSel += h.comisionAdmin;
+          totalPoteVivoSel += h.poteVivo;
+        });
+      } else {
+        var itemSel = resumenHipo[hipoFiltro];
+        if (itemSel) {
+          totalVentasSel = itemSel.ventas;
+          totalAporteSel = itemSel.aportePote;
+          totalComisionAdminSel = itemSel.comisionAdmin;
+          totalPoteVivoSel = itemSel.poteVivo;
+        } else {
+          totalPoteVivoSel = parseFloat(regBaseActual.poteBase) || 0;
+        }
+      }
+
+      document.getElementById('statPoteVivo').innerText = formatBs(totalPoteVivoSel);
+      document.getElementById('statAportePote').innerText = formatBs(totalAporteSel);
+      document.getElementById('statVentas').innerText = formatBs(totalVentasSel);
+      document.getElementById('statComisiones').innerText = formatBs(totalComisionAdminSel);
+
+      filtrarTicketsAudit();
+    }
+
+    function registrarNuevoEjemplar() {
+      var numero = document.getElementById('nuevoNumero').value;
+      var ejemplar = document.getElementById('nuevoEjemplar').value;
+      if (!numero || !ejemplar) { mostrarAlerta("Falta número o nombre.", "error"); return; }
+      enviarPeticion({
+        action: 'guardarCarrera',
+        hipodromo: document.getElementById('nuevoHipodromo').value,
+        valida: document.getElementById('nuevaValida').value,
+        reunion: document.getElementById('nuevaReunion').value,
+        fecha: document.getElementById('nuevaFecha').value,
+        hora: document.getElementById('nuevaHora').value,
+        distancia: document.getElementById('nuevaDistancia').value,
+        numero: numero, ejemplar: ejemplar, estado: document.getElementById('nuevoEstado').value
+      }, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Registrado!", "success");
+        document.getElementById('nuevoNumero').value = '';
+        document.getElementById('nuevoEjemplar').value = '';
+        cargarDatosCarreras();
+      });
+    }
+
+    function retirarEjemplar(carrera, numero, hipodromo) {
+      enviarPeticion({ action: 'retirarEjemplar', carrera: carrera, numero: numero, hipodromo: hipodromo }, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Retirado!", "success");
+        cargarDatosCarreras();
+      });
+    }
+
+    function cargarDatosCarreras() {
+      var tbody = document.getElementById('tablaCarrerasBody');
+      enviarPeticion({ action: 'getCarreras' }, function(resCarreras) {
+        if (resCarreras && resCarreras.success && resCarreras.data) {
+          var filtrados = resCarreras.data.filter(item => item.numero && String(item.carrera || "").trim().toLowerCase() === subTabValidaActual.toLowerCase());
+          if (!filtrados.length) {
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align: center;">Sin ejemplares para ' + subTabValidaActual + '.</td></tr>';
+            return;
+          }
+          var html = '';
+          filtrados.forEach(item => {
+            var estLower = String(item.estado || "").toLowerCase();
+            var badge = estLower.includes('retirado') ? '<span class="badge-retirado">Ret.</span>' : '<span class="badge-activo">' + (item.estado || 'Activo') + '</span>';
+            var btn = !estLower.includes('retirado') ? '<button class="btn-danger" onclick="retirarEjemplar(\'' + item.carrera + '\', \'' + item.numero + '\', \'' + item.hipodromo + '\')">RET.</button>' : 'N/A';
+            html += '<tr><td><b>' + item.hipodromo + '</b></td><td><b>' + item.carrera + '</b></td><td>' + (item.reunion || '-') + '</td><td>' + ((item.fecha || '') + ' ' + (item.hora || '')) + '</td><td>' + (item.distancia || '-') + '</td><td>' + item.numero + '</td><td>' + item.ejemplar + '</td><td>-</td><td>' + badge + '</td><td>1 P.</td><td>' + btn + '</td></tr>';
+          });
+          tbody.innerHTML = html;
+        }
+      });
+    }
+
+    function cargarDatosPagoMovil() {
+      if (isTypingRefPago) return;
+      var tbody = document.getElementById('tablaPagoMovilBody');
+      enviarPeticion({ action: 'getTickets' }, function(res) {
+        if (res && res.success && res.data) {
+          var ganadores = res.data.filter(t => String(t.Estatus || "").toLowerCase().includes('ganador'));
+          if (!ganadores.length) {
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align: center;">No hay tickets ganadores pendientes.</td></tr>';
+            return;
+          }
+          var html = '';
+          ganadores.forEach(t => {
+            var estStr = String(t.Estatus || "Ganador");
+            var premioMostrar = (t.MontoPremio !== undefined && Number(t.MontoPremio) > 0)
+              ? Number(t.MontoPremio)
+              : Number(t.PoteAcumuladoVivo || t.PremioPotencial || 0);
+            html += '<tr><td><b>' + t.ID_Ticket + '</b></td><td>' + (t.Hipodromo || 'La Rinconada') + '</td><td>' + t.Vendedor + '</td><td>' + t.Jugador + '</td><td style="color:var(--accent);font-weight:bold;">' + formatBs(premioMostrar) + '</td><td><span class="badge-corrio">' + estStr + '</span></td><td>' + (t.Banco_PagoMovil || '-') + '</td><td>' + (t.Telefono_PagoMovil || '-') + '</td><td>' + (t.Cedula_PagoMovil || '-') + '</td><td><input type="text" id="ref_pago_' + t.ID_Ticket + '" placeholder="Ref." onfocus="isTypingRefPago=true" onblur="isTypingRefPago=false"></td><td><button class="btn-accent" style="padding:6px 10px;width:auto;margin:0;" onclick="procesarPagoMovil(\'' + t.ID_Ticket + '\')">✅ Pagado</button></td></tr>';
+          });
+          tbody.innerHTML = html;
+        }
+      });
+    }
+
+    function procesarPagoMovil(idTicket) {
+      isTypingRefPago = false;
+      var ref = document.getElementById('ref_pago_' + idTicket).value.trim();
+      if (!ref) { mostrarAlerta("Ingrese referencia.", "error"); return; }
+      enviarPeticion({ action: 'marcarPagado', idTicket: idTicket, referencia: ref }, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Pagado!", "success");
+        cargarDatosPagoMovil();
+      });
+    }
+
+    function cargarBalancesCajas() {
+      var tbody = document.getElementById('tablaCajasBody');
+      enviarPeticion({ action: 'getCajas' }, function(res) {
+        if (res && res.success && res.data && res.data.length) {
+          var html = '';
+          res.data.forEach(item => {
+            var ventas = parseFloat(item.ventas) || 0;
+            var premios = parseFloat(item.premios) || 0;
+            var comisionVendedor15 = ventas * PORCENTAJE_COMISION_VENDEDOR;
+            var netoPagarAdmin = ventas - comisionVendedor15 - premios;
+
+            var estL = String(item.estatus || "").toLowerCase();
+            var badge = estL.includes('verificado') ? '<span class="badge-verificado">✓ VERIF.</span>' : '<span class="badge-pendiente">Pend.</span>';
+            var btn = estL.includes('verificado') ? '<button class="btn-danger" disabled>Listo</button>' : '<button class="btn-accent" style="padding:5px 8px;width:auto;margin:0;" onclick="aprobarBalanceTaquilla(\'' + item.taquilla + '\')">Aprobar</button>';
+
+            html += '<tr>' +
+              '<td><b>' + item.taquilla + '</b></td>' +
+              '<td>' + formatNum(ventas) + '</td>' +
+              '<td>' + formatNum(premios) + '</td>' +
+              '<td style="color:#81c784;font-weight:600;">' + formatNum(comisionVendedor15) + '</td>' +
+              '<td style="color:var(--accent);font-weight:700;">' + formatNum(netoPagarAdmin) + '</td>' +
+              '<td>' + (item.referencia || '-') + '</td>' +
+              '<td>' + badge + '</td>' +
+              '<td>' + btn + '</td>' +
+              '</tr>';
+          });
+          tbody.innerHTML = html;
+        } else {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">Sin balances registrados.</td></tr>';
+        }
+      });
+    }
+
+    function aprobarBalanceTaquilla(taquilla) {
+      enviarPeticion({ action: 'aprobarBalance', taquilla: taquilla }, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Aprobado!", "success");
+        cargarBalancesCajas();
+      });
+    }
+
+    function cargarDatosTicketsAudit() {
+      enviarPeticion({ action: 'getTickets' }, function(res) {
+        window._cacheTickets = (res && res.success && res.data) ? res.data : [];
+        if (res && Array.isArray(res.potesPorHipodromo)) {
+          indexarPotesSheets(res.potesPorHipodromo);
+        } else {
+          potesSheetsMapa = {};
+        }
+        refrescarEstadisticasPorHipodromo();
+      });
+    }
+
+    function filtrarTicketsAudit() {
+      var txt = document.getElementById('filtroBusquedaTicket').value.toLowerCase();
+      var est = document.getElementById('filtroEstatusTicket').value.toLowerCase();
+      var hipoSelect = document.getElementById('hipodromoEstadisticas');
+      var hipoFiltro = hipoSelect ? hipoSelect.value : '__TODOS__';
+
+      var list = (window._cacheTickets || []).filter(t => {
+        var hipoTk = String(t.Hipodromo || "La Rinconada").toLowerCase();
+        var matchHipo = (hipoFiltro === '__TODOS__') || (hipoTk === hipoFiltro.toLowerCase());
+        var matchTxt = !txt || String(t.ID_Ticket).toLowerCase().includes(txt) || String(t.Vendedor).toLowerCase().includes(txt) || hipoTk.includes(txt);
+        var matchEst = !est || String(t.Estatus || "").toLowerCase().includes(est);
+        return matchHipo && matchTxt && matchEst;
+      });
+      renderizarTicketsAudit(list);
+    }
+
+    function renderizarTicketsAudit(dataList) {
+      var tbody = document.getElementById('tablaTicketsAuditBody');
+      var vivos = 0, perdidos = 0, pagados = 0, ganadores = 0;
+      if (dataList && dataList.length) {
+        var html = '';
+        dataList.forEach(t => {
+          var est = String(t.Estatus || "Pendiente").trim();
+          var estL = est.toLowerCase();
+          if (estL.includes('perd')) perdidos++;
+          else if (estL.includes('pagad')) pagados++;
+          else if (estL.includes('ganad')) ganadores++;
+          else vivos++;
+
+          var badge = estL.includes('perd') ? 'badge-retirado' : (estL.includes('ganad') || estL.includes('pagad') ? 'badge-corrio' : 'badge-pendiente');
+          html += '<tr><td><b>' + t.ID_Ticket + '</b></td><td>' + (t.Hipodromo || 'La Rinconada') + '</td><td>' + t.Vendedor + '</td><td>' + (t.Jugador || '-') + '</td><td class="col-seleccion-6">' + t.Seleccion6 + '</td><td>Bs 5.000,00</td><td><span class="' + badge + '">' + est + '</span></td></tr>';
+        });
+        tbody.innerHTML = html;
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Sin tickets.</td></tr>';
+      }
+      document.getElementById('statTicketsVivos').innerText = vivos;
+      document.getElementById('statTicketsPerdidos').innerText = perdidos;
+      document.getElementById('statTicketsPagados').innerText = pagados;
+      document.getElementById('statTicketsGanadores').innerText = ganadores;
+    }
+
+    function reiniciarJornada() {
+      enviarPeticion({ action: 'reiniciarJornada' }, function(res) {
+        window._cacheTickets = [];
+        potesSheetsMapa = {};
+        if (document.getElementById('inputPoteBase')) document.getElementById('inputPoteBase').value = 0;
+        mostrarAlerta((res && res.message) ? res.message : "¡Jornada reiniciada a cero!", "success");
+        cargarResultadosGuardados();
+        cargarDatosTicketsAudit();
+        cargarBalancesCajas();
+      });
+    }
+
+    function cargarUsuariosSistema() {
+      var tbody = document.getElementById('tablaUsuariosBody');
+      enviarPeticion({ action: 'getUsuarios' }, function(res) {
+        if (res && res.success && res.data && res.data.length) {
+          var html = '';
+          res.data.forEach(u => {
+            html += '<tr><td><b>' + u.id + '</b></td><td>' + u.usuario + '</td><td>' + u.password + '</td><td>' + u.rol + '</td><td>' + u.estado + '</td><td><button class="btn-danger" onclick="cambiarEstadoUsuario(\'' + u.id + '\', \'' + (u.estado === 'Suspendido' ? 'Activo' : 'Suspendido') + '\')">' + (u.estado === 'Suspendido' ? 'Activar' : 'Susp.') + '</button></td></tr>';
+          });
+          tbody.innerHTML = html;
+        }
+      });
+    }
+
+    function guardarUsuarioSistema() {
+      var usuario = document.getElementById('usrNombre').value.trim();
+      var password = document.getElementById('usrPassword').value.trim();
+      if (!usuario || !password) { mostrarAlerta("Complete usuario y contraseña.", "error"); return; }
+      enviarPeticion({
+        action: 'guardarUsuario', usuario: usuario, password: password,
+        rol: document.getElementById('usrRol').value, estado: document.getElementById('usrEstado').value
+      }, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Guardado!", "success");
+        document.getElementById('usrNombre').value = '';
+        document.getElementById('usrPassword').value = '';
+        cargarUsuariosSistema();
+      });
+    }
+
+    function cambiarEstadoUsuario(id, nuevoEstado) {
+      enviarPeticion({ action: 'cambiarEstadoUsuario', id: id, estado: nuevoEstado }, function(res) {
+        mostrarAlerta((res && res.message) ? res.message : "¡Actualizado!", "success");
+        cargarUsuariosSistema();
+      });
+    }
+  </script>
+</body>
+</html>

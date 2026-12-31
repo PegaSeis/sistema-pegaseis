@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PEGASEIS Hípico - Resultados y Jugadas en Vivo</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #16301c 0%, #0b190f 100%);
+      --card-bg: rgba(20, 36, 24, 0.94);
+      --card-border: rgba(212, 175, 55, 0.28);
+      --primary: #2e7d32;
+      --accent: #d4af37;
+      --accent-soft: #f9e79f;
+      --text-main: #f4f6f3;
+      --text-muted: #b0bec5;
+      --panel-dark: rgba(11, 25, 15, 0.88);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 14px;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, select, textarea {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    .wrapper {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.45rem;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .sub-live {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .selector-hipo {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 230px;
+    }
+    .selector-hipo label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    select, input {
+      background: var(--panel-dark);
+      color: var(--text-main);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      min-height: 42px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-box {
+      background: var(--panel-dark);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .kpi-box.destacado {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(20, 36, 23, 0.95) 0%, rgba(35, 82, 36, 0.65) 100%);
+    }
+    .kpi-box small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .kpi-box .val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .kpi-box.destacado .val {
+      color: var(--accent-soft);
+      font-size: 1.45rem;
+    }
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .section-card h2 {
+      font-size: 1.08rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .validas-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .valida-card {
+      background: var(--panel-dark);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .valida-card.oficial {
+      border-color: rgba(129, 199, 132, 0.55);
+    }
+    .valida-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .tag-oficial {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(46, 125, 50, 0.28);
+      color: #81c784;
+      border: 1px solid rgba(129, 199, 132, 0.4);
+      white-space: nowrap;
+    }
+    .tag-pendiente {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      white-space: nowrap;
+    }
+    .ganador-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-soft);
+    }
+    .valida-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .filtros-bar {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 10px 9px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+      vertical-align: middle;
+    }
+    th {
+      background: rgba(11, 25, 15, 0.98);
+      color: var(--accent);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .jugada-cell {
+      max-width: 340px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .valida-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      margin: 2px 3px 2px 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      color: var(--text-main);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .valida-chip.acierto {
+      border-color: rgba(129, 199, 132, 0.55);
+      background: rgba(46, 125, 50, 0.2);
+    }
+    .valida-chip.fallo {
+      border-color: rgba(239, 83, 80, 0.5);
+      background: rgba(198, 40, 40, 0.18);
+    }
+    .aciertos-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--accent-soft);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      white-space: nowrap;
+    }
+    .premio-cell {
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .premio-pagado {
+      color: #81c784;
+    }
+    .premio-vacio {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .prob-wrap {
+      min-width: 115px;
+    }
+    .prob-texto {
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+    .barra-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .barra-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #43a047 0%, #d4af37 100%);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-vivo { background: rgba(212, 175, 55, 0.2); color: var(--accent-soft); border: 1px solid rgba(212, 175, 55, 0.35); }
+    .badge-ganador { background: rgba(46, 125, 50, 0.3); color: #81c784; border: 1px solid rgba(129, 199, 132, 0.45); }
+    .badge-perdido { background: rgba(198, 40, 40, 0.25); color: #ef5350; border: 1px solid rgba(239, 83, 80, 0.4); }
+    .nota-pie {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    /* Tablets */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .validas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* Teléfonos y pantallas pequeñas */
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .header-card, .section-card { padding: 14px; border-radius: 12px; }
+      h1 { font-size: 1.2rem; }
+      .selector-hipo { width: 100%; min-width: 0; }
+      .kpi-grid { grid-template-columns: 1fr; gap: 8px; }
+      .kpi-box { padding: 12px; }
+      .kpi-box.destacado .val { font-size: 1.25rem; }
+      .validas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .filtros-bar { grid-template-columns: 1fr; gap: 8px; }
+      select, input { font-size: 16px; min-height: 44px; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header-card">
+      <div class="top-bar">
+        <div>
+          <h1>🏆 PEGASEIS Hípico — Pizarra Pública en Vivo</h1>
+          <div class="sub-live" id="lblActualizacion">Sincronizando resultados y jugadas en vivo...</div>
+        </div>
+        <div class="selector-hipo">
+          <label for="selHipodromo">🏟️ Hipódromo</label>
+          <select id="selHipodromo" onchange="renderizarTodo()">
+            <optgroup label="Principales">
+              <option value="La Rinconada">La Rinconada</option>
+              <option value="Valencia">Valencia</option>
+              <option value="Gulfstream Park">Gulfstream Park</option>
+              <option value="Churchill Downs">Churchill Downs</option>
+              <option value="Santa Anita Park">Santa Anita Park</option>
+              <option value="Saratoga">Saratoga</option>
+              <option value="Belmont Park">Belmont Park</option>
+              <option value="Aqueduct">Aqueduct</option>
+              <option value="Del Mar">Del Mar</option>
+              <option value="Keeneland">Keeneland</option>
+              <option value="Tampa Bay Downs">Tampa Bay Downs</option>
+            </optgroup>
+            <optgroup label="Nocturnos (EE. UU.)">
+              <option value="Charles Town">Charles Town (Noche)</option>
+              <option value="Penn National">Penn National (Noche)</option>
+              <option value="Mountaineer">Mountaineer (Noche)</option>
+              <option value="Remington Park">Remington Park (Noche)</option>
+              <option value="Delta Downs">Delta Downs (Noche)</option>
+              <option value="Los Alamitos">Los Alamitos (Noche)</option>
+              <option value="Turfway Park">Turfway Park (Noche)</option>
+            </optgroup>
+            <optgroup label="Clase C y Nocturnos">
+              <option value="Clase C - Nocturno">Clase C - Nocturno</option>
+              <option value="Clase C - Cuarto de Milla">Clase C - Cuarto de Milla</option>
+              <option value="Hipódromo Clase C">Hipódromo Clase C</option>
+              <option value="Rancho Alegre">Rancho Alegre (Clase C)</option>
+              <option value="Santa Rita">Santa Rita</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box destacado">
+          <small>Pote Acumulado en Vivo</small>
+          <div class="val" id="kpiPoteVivo">Bs 0,00</div>
+        </div>
+        <div class="kpi-box">
+          <small>Tickets Globales del Hipódromo</small>
+          <div class="val" id="kpiTotalTickets">0</div>
+        </div>
+        <div class="kpi-box">
+          <small>Tickets Aún Jugando</small>
+          <div class="val" id="kpiTicketsVivos" style="color: #81c784;">0</div>
+        </div>
+        <div class="kpi-box">
+          <small>Válidas Oficiales Cargadas</small>
+          <div class="val" id="kpiValidasOficiales" style="color: var(--accent);">0 / 6</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2>📋 Resultados Oficiales en Vivo (Válidas 1 a 6)</h2>
+      <div class="validas-grid" id="gridValidas"></div>
+    </div>
+
+    <div class="section-card">
+      <h2>🎟️ Tickets Globales en Juego y Probabilidad Estimada</h2>
+      <div class="filtros-bar">
+        <input type="text" id="txtBuscar" placeholder="Buscar por código de ticket o jugador..." oninput="renderizarTickets()">
+        <select id="selEstadoFiltro" onchange="renderizarTickets()">
+          <option value="todos">Todos los tickets</option>
+          <option value="vivos">Solo jugando / vivos</option>
+          <option value="ganadores">Ganadores / pagados</option>
+          <option value="perdidos">Eliminados / perdedores</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Jugador</th>
+              <th>Selección por Válida</th>
+              <th>Aciertos</th>
+              <th>Estatus</th>
+              <th>Premio Pagado</th>
+              <th>Prob. Estimada</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyTickets">
+            <tr><td colspan="7" style="text-align: center;">Cargando tickets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nota-pie">
+        • Cada válida oficial muestra <b>✅</b> si el ticket acertó o <b>❌</b> si falló (respetando retirados/arrastre y puestos válidos del hipódromo). La columna <b>Aciertos</b> indica los aciertos logrados sobre las válidas oficiales cargadas.<br>
+        • La probabilidad estimada se calcula de forma orientativa según las válidas pendientes por correr, los ejemplares activos (no retirados) inscritos en cada válida y los fallos restantes permitidos antes de quedar eliminado (máximo 1 fallo acumulado en las 6 válidas).<br>
+        • Vista informativa pública de solo lectura; no modifica registros ni cálculos del sistema.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwSGBsR7YRlVyl3uuJztSc1i02S0a2McJY_mulOtSf2QzzgZ993m-UUFsYoM4g2QupJTw/exec";
+    let cacheTickets = [];
+    let cacheResultados = [];
+    let cacheCarreras = [];
+    let cachePotes = [];
+
+    (function activarProteccionBasica() {
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+      });
+      document.addEventListener('dragstart', function(e) {
+        e.preventDefault();
+      });
+      document.addEventListener('selectstart', function(e) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag !== 'input' && tag !== 'textarea') {
+          e.preventDefault();
+        }
+      });
+      document.addEventListener('keydown', function(e) {
+        var k = (e.key || '').toLowerCase();
+        var ctrlOrMeta = e.ctrlKey || e.metaKey;
+        if (
+          e.key === 'F12' ||
+          (ctrlOrMeta && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+          (ctrlOrMeta && (k === 'u' || k === 's'))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      });
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      cargarDatosPublicos();
+      setInterval(cargarDatosPublicos, 12000);
+    });
+
+    function formatBs(num) {
+      return "Bs " + Number(num || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function cargarDatosPublicos() {
+      Promise.all([
+        fetch(`${URL_WEB_APP}?action=getTickets`).then(r => r.json()).catch(() => null),
+        fetch(`${URL_WEB_APP}?action=getResultados`).then(r => r.json()).catch(() => null),
+        fetch(`${URL_WEB_APP}?action=getCarreras`).then(r => r.json()).catch(() => null),
+        fetch(`${URL_WEB_APP}?action=getPote`).then(r => r.json()).catch(() => null)
+      ]).then(([tkRes, resRes, carRes, poteRes]) => {
+        if (tkRes && tkRes.success && Array.isArray(tkRes.data)) {
+          cacheTickets = tkRes.data;
+          if (Array.isArray(tkRes.potesPorHipodromo)) cachePotes = tkRes.potesPorHipodromo;
+        }
+        if (resRes && resRes.success && Array.isArray(resRes.data)) {
+          cacheResultados = resRes.data;
+        }
+        if (carRes && carRes.success && Array.isArray(carRes.data)) {
+          cacheCarreras = carRes.data;
+        }
+        if (poteRes && poteRes.success && Array.isArray(poteRes.potesPorHipodromo)) {
+          cachePotes = poteRes.potesPorHipodromo;
+        }
+
+        sincronizarOpcionesHipodromo();
+        renderizarTodo();
+
+        const ahora = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('lblActualizacion').innerText = `• En vivo (última actualización: ${ahora})`;
+      });
+    }
+
+    function sincronizarOpcionesHipodromo() {
+      const sel = document.getElementById('selHipodromo');
+      const valorActual = sel.value;
+      const encontrados = new Set(Array.from(sel.options).map(o => o.value));
+
+      const recolectar = (nombre) => {
+        const limpio = String(nombre || "").trim();
+        if (!limpio) return;
+        const existe = Array.from(encontrados).some(x => x.toLowerCase() === limpio.toLowerCase());
+        if (!existe) {
+          encontrados.add(limpio);
+          const opt = document.createElement('option');
+          opt.value = limpio;
+          opt.textContent = limpio;
+          sel.appendChild(opt);
+        }
+      };
+
+      cacheTickets.forEach(t => recolectar(t.Hipodromo));
+      cacheResultados.forEach(r => recolectar(r.Hipodromo));
+      cacheCarreras.forEach(c => recolectar(c.hipodromo));
+      cachePotes.forEach(p => recolectar(p.hipodromo));
+
+      if (valorActual) sel.value = valorActual;
+    }
+
+    function obtenerEstadoValidasHipodromo(hipodromo) {
+      const hipoLower = String(hipodromo || "La Rinconada").trim().toLowerCase();
+      const validas = {};
+      for (let i = 1; i <= 6; i++) {
+        validas[i] = { oficial: false, ganadores: [], primero: "", puestos: 1 };
+      }
+
+      cacheResultados.forEach(row => {
+        const hipoRow = String(row.Hipodromo || "La Rinconada").trim().toLowerCase();
+        if (hipoRow !== hipoLower) return;
+        const match = String(row.Valida || "").match(/(\d+)/);
+        if (!match) return;
+        const idx = parseInt(match[1], 10);
+        if (idx < 1 || idx > 6) return;
+
+        const puestos = parseInt(row.puestosValidos || "1", 10) || 1;
+        const g1 = String(row.CaballoGanador || "").trim();
+        const g2 = String(row["2do lugar"] || "").trim();
+        const g3 = String(row["3er lugar"] || "").trim();
+        const ganadores = [g1, g2, g3].filter(Boolean).slice(0, puestos);
+
+        if (ganadores.length > 0) {
+          validas[idx] = { oficial: true, ganadores: ganadores, primero: g1 || ganadores[0], puestos: puestos };
+        }
+      });
+
+      return validas;
+    }
+
+    function obtenerActivosPorValida(hipodromo) {
+      const hipoLower = String(hipodromo || "La Rinconada").trim().toLowerCase();
+      const activosSet = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set() };
+      const retiradosSet = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set() };
+
+      cacheCarreras.forEach(c => {
+        const hipoCar = String(c.hipodromo || "La Rinconada").trim().toLowerCase();
+        if (hipoCar !== hipoLower) return;
+        const match = String(c.carrera || "").match(/(\d+)/);
+        const num = parseInt(c.numero, 10);
+        if (!match || isNaN(num)) return;
+        const idx = parseInt(match[1], 10);
+        if (idx < 1 || idx > 6) return;
+
+        if (String(c.estado || "").trim().toLowerCase() === "retirado") {
+          retiradosSet[idx].add(num);
+        } else {
+          activosSet[idx].add(num);
+        }
+      });
+
+      return { activosSet, retiradosSet };
+    }
+
+    function parsearCandidatos(seleccionStr) {
+      const mapa = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+      const str = String(seleccionStr || "").trim();
+      if (!str) return mapa;
+
+      if (str.includes(")") && str.includes("|")) {
+        str.split("|").forEach(bloque => {
+          const partes = bloque.split(")");
+          if (partes.length === 2) {
+            const idx = parseInt(partes[0].trim(), 10);
+            if (idx >= 1 && idx <= 6) {
+              mapa[idx] = partes[1].split("-").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+            }
+          }
+        });
+      } else {
+        const simples = str.split("-").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+        for (let i = 0; i < Math.min(6, simples.length); i++) {
+          mapa[i + 1] = [simples[i]];
+        }
+      }
+      return mapa;
+    }
+
+    function resolverArrastre(numJugado, retiradosSet, maxNum) {
+      if (isNaN(numJugado) || !retiradosSet || !retiradosSet.has(numJugado)) return String(numJugado);
+      let efectivo = numJugado;
+      let iter = 30;
+      const limite = maxNum > 0 ? maxNum : 14;
+      while (iter > 0 && retiradosSet.has(efectivo)) {
+        efectivo++;
+        if (efectivo > limite) efectivo = 1;
+        iter--;
+      }
+      return String(efectivo);
+    }
+
+    function evaluarDetalleTicket(ticket, validasState, infoCarreras) {
+      const candidatos = parsearCandidatos(ticket.Seleccion6);
+      const bloquesTexto = String(ticket.Seleccion6 || "").split(" | ").map(p => p.trim()).filter(Boolean);
+      let aciertos = 0;
+      let fallos = 0;
+      let oficialesEvaluadas = 0;
+      const probsPendientes = [];
+      const chips = [];
+
+      for (let v = 1; v <= 6; v++) {
+        const estadoV = validasState[v];
+        const activos = infoCarreras.activosSet[v];
+        const retirados = infoCarreras.retiradosSet[v];
+        const todosNums = [...activos, ...retirados];
+        const maxNum = todosNums.length ? Math.max(...todosNums) : 14;
+
+        const elegidosEfectivos = new Set(
+          (candidatos[v] || []).map(n => resolverArrastre(n, retirados, maxNum))
+        );
+
+        const textoBloque = bloquesTexto[v - 1] || `${v}) ${(candidatos[v] || []).join("-")}`;
+        let marca = "";
+        let claseChip = "";
+
+        if (estadoV && estadoV.oficial) {
+          oficialesEvaluadas++;
+          const acerto = Array.from(elegidosEfectivos).some(numStr => estadoV.ganadores.includes(numStr));
+          if (acerto) {
+            aciertos++;
+            marca = "✅";
+            claseChip = "acierto";
+          } else {
+            fallos++;
+            marca = "❌";
+            claseChip = "fallo";
+          }
+        } else {
+          const totalActivos = activos.size > 0 ? activos.size : 10;
+          const cubiertosActivos = Array.from(elegidosEfectivos).filter(numStr =>
+            activos.size === 0 || activos.has(parseInt(numStr, 10))
+          ).length;
+          const puestos = (estadoV && estadoV.puestos) ? estadoV.puestos : 1;
+          const pValida = Math.min(0.95, Math.max(0.02, (cubiertosActivos * puestos) / totalActivos));
+          probsPendientes.push(pValida);
+        }
+
+        chips.push(
+          `<span class="valida-chip ${claseChip}">${textoBloque}${marca ? " " + marca : ""}</span>`
+        );
+      }
+
+      const estL = String(ticket.Estatus || "").trim().toLowerCase();
+      let prob = 0;
+      if (estL.includes("perd") || estL === "anulado" || fallos >= 2) {
+        prob = 0;
+      } else if (estL.includes("ganad") || estL.includes("pagad")) {
+        prob = 100;
+      } else if (!probsPendientes.length) {
+        prob = fallos === 0 ? 100 : 50;
+      } else {
+        const prodAciertoTodo = probsPendientes.reduce((acc, p) => acc * p, 1);
+        let probFinal = prodAciertoTodo;
+        if (fallos === 0 && probsPendientes.length >= 1) {
+          let sumaUnFallo = 0;
+          for (let i = 0; i < probsPendientes.length; i++) {
+            let termino = (1 - probsPendientes[i]);
+            for (let j = 0; j < probsPendientes.length; j++) {
+              if (i !== j) termino *= probsPendientes[j];
+            }
+            sumaUnFallo += termino;
+          }
+          probFinal += sumaUnFallo * 0.35;
+        }
+        prob = Math.min(99, Math.max(1, Math.round(probFinal * 100)));
+      }
+
+      const aciertosLabel = oficialesEvaluadas > 0
+        ? `${aciertos}/${oficialesEvaluadas}`
+        : "---";
+
+      return {
+        aciertos,
+        oficialesEvaluadas,
+        aciertosLabel,
+        prob,
+        jugadaHtml: chips.join("") || "---"
+      };
+    }
+
+    function obtenerMontoPremioPagado(ticket) {
+      const estL = String(ticket.Estatus || "").trim().toLowerCase();
+      if (!estL.includes("pagad")) return null;
+      const monto = Number(ticket.MontoPremio);
+      if (!isNaN(monto) && monto > 0) return monto;
+      const poteVivo = Number(ticket.PoteAcumuladoVivo);
+      if (!isNaN(poteVivo) && poteVivo > 0) return poteVivo;
+      return 0;
+    }
+
+    function renderizarTodo() {
+      const hipoSel = document.getElementById('selHipodromo').value;
+      const hipoLower = hipoSel.trim().toLowerCase();
+
+      const validasState = obtenerEstadoValidasHipodromo(hipoSel);
+
+      const ticketsHipo = cacheTickets.filter(t =>
+        String(t.Hipodromo || "La Rinconada").trim().toLowerCase() === hipoLower &&
+        String(t.Estatus || "").trim().toLowerCase() !== "anulado"
+      );
+
+      let poteVivo = 0;
+      const regPote = cachePotes.find(p => String(p.hipodromo || "La Rinconada").trim().toLowerCase() === hipoLower);
+      if (regPote && regPote.poteAcumuladoVivo !== undefined) {
+        poteVivo = Number(regPote.poteAcumuladoVivo) || 0;
+      } else {
+        poteVivo = ticketsHipo.reduce((acc, t) => acc + ((Number(t.Monto) || 5000) * 0.70), 0);
+      }
+
+      const ticketsVivos = ticketsHipo.filter(t => {
+        const e = String(t.Estatus || "Pendiente").trim().toLowerCase();
+        return !e.includes("perd") && !e.includes("ganad") && !e.includes("pagad");
+      }).length;
+
+      let oficialesCount = 0;
+      let htmlValidas = "";
+      for (let i = 1; i <= 6; i++) {
+        const v = validasState[i];
+        if (v.oficial) oficialesCount++;
+        htmlValidas += `
+          <div class="valida-card ${v.oficial ? 'oficial' : ''}">
+            <div class="valida-top">
+              <span>Válida ${i}</span>
+              <span class="${v.oficial ? 'tag-oficial' : 'tag-pendiente'}">${v.oficial ? 'Oficial' : 'Pendiente'}</span>
+            </div>
+            <div class="ganador-num">${v.oficial ? '#' + v.primero : '---'}</div>
+            <div class="valida-sub">${v.oficial ? 'Ganadores: ' + v.ganadores.join(', ') : 'En espera de resultado'}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('gridValidas').innerHTML = htmlValidas;
+      document.getElementById('kpiPoteVivo').innerText = formatBs(poteVivo);
+      document.getElementById('kpiTotalTickets').innerText = ticketsHipo.length;
+      document.getElementById('kpiTicketsVivos').innerText = ticketsVivos;
+      document.getElementById('kpiValidasOficiales').innerText = `${oficialesCount} / 6`;
+
+      renderizarTickets();
+    }
+
+    function renderizarTickets() {
+      const hipoSel = document.getElementById('selHipodromo').value;
+      const hipoLower = hipoSel.trim().toLowerCase();
+      const texto = document.getElementById('txtBuscar').value.trim().toLowerCase();
+      const filtroEst = document.getElementById('selEstadoFiltro').value;
+
+      const validasState = obtenerEstadoValidasHipodromo(hipoSel);
+      const infoCarreras = obtenerActivosPorValida(hipoSel);
+
+      const filtrados = cacheTickets
+        .filter(t => {
+          const hTk = String(t.Hipodromo || "La Rinconada").trim().toLowerCase();
+          const est = String(t.Estatus || "Pendiente").trim();
+          const estL = est.toLowerCase();
+          if (hTk !== hipoLower || estL === "anulado") return false;
+
+          if (filtroEst === "vivos" && (estL.includes("perd") || estL.includes("ganad") || estL.includes("pagad"))) return false;
+          if (filtroEst === "ganadores" && !(estL.includes("ganad") || estL.includes("pagad"))) return false;
+          if (filtroEst === "perdidos" && !estL.includes("perd")) return false;
+
+          if (texto) {
+            const matchId = String(t.ID_Ticket || "").toLowerCase().includes(texto);
+            const matchJug = String(t.Jugador || "").toLowerCase().includes(texto);
+            if (!matchId && !matchJug) return false;
+          }
+          return true;
+        })
+        .map(t => {
+          const evalInfo = evaluarDetalleTicket(t, validasState, infoCarreras);
+          return {
+            ...t,
+            montoPagado: obtenerMontoPremioPagado(t),
+            prob: evalInfo.prob,
+            aciertosLabel: evalInfo.aciertosLabel,
+            jugadaHtml: evalInfo.jugadaHtml
+          };
+        })
+        .sort((a, b) => b.prob - a.prob);
+
+      const tbody = document.getElementById('tbodyTickets');
+      if (!filtrados.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No hay tickets para mostrar en este hipódromo.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(t => {
+        const est = String(t.Estatus || "Pendiente").trim();
+        const estL = est.toLowerCase();
+        let badgeClass = "badge-vivo";
+        if (estL.includes("perd")) badgeClass = "badge-perdido";
+        else if (estL.includes("ganad") || estL.includes("pagad")) badgeClass = "badge-ganador";
+
+        const premioHtml = t.montoPagado !== null
+          ? `<span class="premio-cell premio-pagado">${formatBs(t.montoPagado)}</span>`
+          : `<span class="premio-cell premio-vacio">---</span>`;
+
+        return `
+          <tr>
+            <td><b>${t.ID_Ticket || "---"}</b></td>
+            <td>${t.Jugador || "Jugador"}</td>
+            <td class="jugada-cell">${t.jugadaHtml}</td>
+            <td><span class="aciertos-pill">${t.aciertosLabel}</span></td>
+            <td><span class="badge ${badgeClass}">${est}</span></td>
+            <td>${premioHtml}</td>
+            <td class="prob-wrap">
+              <div class="prob-texto">${t.prob}%</div>
+              <div class="barra-bg"><div class="barra-fill" style="width: ${t.prob}%;"></div></div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

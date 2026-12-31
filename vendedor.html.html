@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taquilla PEGASEIS Hípico - Vendedor</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #eef2ed; color: #1f2e20; padding: 15px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        input, select, textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #142417; display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 15px;
+        }
+        .login-card {
+            background-color: #ffffff; padding: 35px; border-radius: 12px; border: 2px solid #c59b27;
+            width: 100%; max-width: 400px; text-align: center;
+        }
+        .login-card h2 { color: #73502b; margin-bottom: 20px; }
+        .login-card input {
+            width: 100%; padding: 12px; margin-bottom: 12px; border: 2px solid #bfae91; border-radius: 6px; font-weight: 600;
+        }
+        .login-card button {
+            width: 100%; padding: 12px; background-color: #235224; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;
+        }
+        header {
+            display: flex; justify-content: space-between; align-items: center; background-color: #ffffff;
+            padding: 15px 25px; border-radius: 10px; margin-bottom: 15px; border-left: 6px solid #235224; border-bottom: 3px solid #c59b27;
+            flex-wrap: wrap; gap: 10px;
+        }
+        h1 { color: #142417; font-size: 20px; }
+        .btn-logout { background-color: #a93226; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; min-height: 38px; }
+        .tabs-container {
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+            background-color: #ffffff; padding: 12px; border-radius: 10px; border: 1px solid #d4c5a9;
+        }
+        .tab-btn {
+            background-color: #eae5d9; color: #4a584b; border: 1px solid #bfae91; padding: 10px 18px;
+            border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; min-height: 42px;
+        }
+        .tab-btn.active { background-color: #235224; color: #ffffff; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card {
+            background-color: #ffffff; padding: 25px; border-radius: 12px; border: 1px solid #d4c5a9;
+            margin-bottom: 20px; max-width: 780px; margin-left: auto; margin-right: auto;
+        }
+        .card h2 { color: #73502b; font-size: 18px; margin-bottom: 14px; border-bottom: 2px solid #e2dac9; padding-bottom: 6px; }
+        .pote-banner-inline {
+            background: linear-gradient(135deg, #142417 0%, #235224 100%);
+            color: #ffffff; border: 2px solid #c59b27; border-radius: 10px;
+            padding: 12px 16px; margin-bottom: 16px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .pote-banner-inline .etiqueta { font-size: 13px; font-weight: 700; color: #e8e2d3; }
+        .pote-banner-inline .hipo-tag { font-size: 12px; color: #d4af37; font-weight: 700; }
+        .pote-banner-inline .cifra { font-size: 19px; font-weight: 800; color: #f9e79f; }
+        .motivacion-box {
+            background: linear-gradient(135deg, #f9f6ef 0%, #eef7f0 100%);
+            border: 2px solid #235224; border-left: 6px solid #c59b27;
+            border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+        }
+        .motivacion-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 8px; margin-bottom: 6px;
+        }
+        .motivacion-puesto {
+            font-size: 15px; font-weight: 800; color: #142417;
+        }
+        .motivacion-meta {
+            font-size: 12px; font-weight: 800; color: #1e5620;
+            background: #d4efdf; padding: 4px 10px; border-radius: 999px;
+        }
+        .motivacion-texto {
+            font-size: 13.5px; font-weight: 600; color: #2b3a2c; line-height: 1.5;
+        }
+        .motivacion-sub {
+            font-size: 12px; color: #5c6b5e; margin-top: 6px; font-weight: 600;
+        }
+        .podio-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 10px; margin-bottom: 16px;
+        }
+        .podio-card {
+            background: #fdfbf7; border: 2px solid #d4c5a9; border-radius: 10px;
+            padding: 12px; text-align: center;
+        }
+        .podio-card.es-mio {
+            box-shadow: 0 0 0 2px #235224 inset;
+        }
+        .podio-card.top-1 { border-color: #d4af37; background: #fffdf5; }
+        .podio-card.top-2 { border-color: #90a4ae; }
+        .podio-card.top-3 { border-color: #cd7f32; }
+        .podio-medalla { font-size: 13px; font-weight: 800; color: #73502b; }
+        .podio-nombre { font-size: 16px; font-weight: 800; color: #142417; margin: 4px 0; }
+        .podio-monto { font-size: 14px; font-weight: 800; color: #1e5620; }
+        .podio-sub { font-size: 12px; color: #5c6b5e; margin-top: 2px; }
+        .podio-incentivo {
+            display: inline-block; margin-top: 6px; padding: 3px 9px;
+            border-radius: 999px; font-size: 11.5px; font-weight: 800;
+            background: #fcf3cf; color: #73502b; border: 1px solid #c59b27;
+        }
+        .podio-frase {
+            font-size: 11.5px; color: #4a584b; margin-top: 7px; padding-top: 7px;
+            border-top: 1px dashed #e2dac9; font-weight: 600; line-height: 1.35;
+        }
+        .fila-yo {
+            background-color: #eef7f0 !important;
+            font-weight: 700;
+        }
+        .tag-yo {
+            display: inline-block; margin-left: 5px; padding: 1px 7px;
+            border-radius: 999px; font-size: 11px; font-weight: 800;
+            background: #235224; color: #ffffff;
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 13px; color: #3b4d3d; margin-bottom: 5px; font-weight: 700; }
+        input, select { width: 100%; padding: 10px 12px; border: 2px solid #bfae91; border-radius: 6px; font-size: 14px; font-weight: 600; background-color: #ffffff; color: #1f2e20; }
+        .btn-primary {
+            background-color: #235224; color: #ffffff; border: none; padding: 13px; width: 100%;
+            border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px; min-height: 44px;
+        }
+        .btn-cuadre {
+            background-color: #c59b27; color: #142417; border: none; padding: 13px; width: 100%;
+            border-radius: 6px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 10px; min-height: 44px;
+        }
+        .btn-copy-banco {
+            background-color: #eef5ee; color: #1e5620; border: 1.5px solid #235224;
+            padding: 8px 12px; border-radius: 6px; font-weight: 800; font-size: 13px;
+            cursor: pointer; margin-top: 8px; width: 100%; min-height: 38px;
+        }
+        .btn-copy-banco.copiado {
+            background-color: #1e8449; color: #ffffff; border-color: #1e8449;
+        }
+        .valida-box { background: #fdfbf7; border: 1px solid #d4c5a9; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .valida-title { font-size: 13px; font-weight: 700; color: #73502b; margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+        .valida-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+        .num-btn {
+            width: 100%; min-height: 42px; height: 42px; background-color: #ffffff; border: 2px solid #bfae91; color: #1f2e20;
+            border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer;
+        }
+        .num-btn.selected { background-color: #235224; color: #ffffff; border-color: #142417; }
+        .num-btn.retirado {
+            background-color: #fadbd8 !important; color: #c0392b !important;
+            border: 2px dashed #e74c3c !important; text-decoration: line-through;
+            opacity: 0.65; cursor: not-allowed; pointer-events: none;
+        }
+        .num-btn.no-inscrito {
+            background-color: #eceae4 !important; color: #8c968d !important;
+            border: 1px solid #d5d0c5 !important;
+            opacity: 0.45; cursor: not-allowed; pointer-events: none;
+        }
+        .contador-12 {
+            background: #f9f6ef; border: 2px solid #c59b27; border-radius: 8px; padding: 12px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; font-weight: 700;
+        }
+        .aviso-cierre {
+            display: none;
+            background: #fdfbf7;
+            border: 1px solid #d4c5a9;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e8e2d3; font-size: 15px; font-weight: 600; gap: 10px; }
+        .text-green { color: #1e5620; font-weight: 700; }
+        .table-container { max-height: 420px; overflow: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border: 2px solid #bfae91; border-radius: 6px; }
+        table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13px; text-align: left; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2dac9; }
+        th { background-color: #142417; color: #d4c5a9; position: sticky; top: 0; }
+        .badge-estatus { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; }
+        .badge-pendiente { background-color: #fcf3cf; color: #9a7b0c; }
+        .badge-ganado { background-color: #d4efdf; color: #1e5620; }
+        .badge-perdido { background-color: #fadbd8; color: #c0392b; }
+        .btn-wa { background-color: #1e8449; color: #fff; border: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; min-height: 36px; }
+        .btn-secondary {
+            background-color: #eae5d9; color: #1f2e20; border: 1px solid #bfae91;
+            padding: 10px 14px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 42px;
+        }
+
+        /* Ventanas emergentes (Popup) */
+        .modal-backdrop {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 20, 12, 0.72); z-index: 2500;
+            justify-content: center; align-items: center; padding: 15px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: #ffffff; width: 100%; max-width: 470px; border-radius: 12px;
+            border: 2px solid #c59b27; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+            max-height: 92vh; overflow-y: auto;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid #e2dac9; padding-bottom: 10px; margin-bottom: 14px;
+        }
+        .modal-header h3 { color: #73502b; font-size: 18px; }
+        .btn-close-modal {
+            background: #fadbd8; color: #a93226; border: none; width: 36px; height: 36px;
+            border-radius: 6px; font-weight: 800; cursor: pointer; font-size: 15px;
+        }
+        .admin-pago-box {
+            background: #f9f6ef; border: 1px solid #bfae91; border-left: 5px solid #235224;
+            border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.55;
+        }
+        .admin-pago-box p { margin: 3px 0; }
+        .neto-destacado {
+            margin-top: 8px; padding-top: 8px; border-top: 1px dashed #bfae91;
+            font-size: 15px; color: #142417;
+        }
+        .ticket-preview-box {
+            background: #fdfbf7; border: 2px solid #c59b27; border-radius: 10px;
+            padding: 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.6;
+        }
+        .ticket-preview-box .tk-id {
+            font-size: 17px; font-weight: 800; color: #142417; margin-bottom: 6px;
+        }
+        .ticket-link-box {
+            background: #eef2ed; border: 1px solid #bfae91; border-radius: 6px;
+            padding: 8px 10px; font-size: 12px; word-break: break-all; margin-top: 8px; color: #235224; font-weight: 700;
+        }
+        .wa-actions-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+        }
+        .btn-wa-lg {
+            background-color: #1e8449; color: #ffffff; border: none; padding: 12px;
+            border-radius: 6px; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 44px;
+        }
+
+        /* Optimización para tablet y teléfono */
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            header { padding: 12px 14px; }
+            h1 { font-size: 17px; }
+            .card { padding: 14px; border-radius: 10px; }
+            .form-grid, .form-grid-3, .wa-actions-grid { grid-template-columns: 1fr; gap: 10px; }
+            .tabs-container { gap: 6px; padding: 8px; }
+            .tab-btn { flex: 1 1 calc(50% - 6px); padding: 10px 8px; font-size: 13px; }
+            input, select, button { font-size: 16px; min-height: 44px; }
+            .num-btn { min-height: 44px; height: 44px; font-size: 15px; }
+            .summary-row { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginOverlay">
+        <div class="login-card">
+            <h2>🐎 Acceso PEGASEIS</h2>
+            <form onsubmit="intentarLogin(event)">
+                <input type="text" id="loginUsuario" placeholder="Usuario" required>
+                <input type="password" id="loginPassword" placeholder="Contraseña" required>
+                <button type="submit">Ingresar</button>
+                <div id="loginError" style="color:#a93226;font-size:13px;margin-top:8px;display:none;"></div>
+            </form>
+        </div>
+    </div>
+
+    <header>
+        <h1>🐎 Taquilla PEGASEIS Hípico (Online)</h1>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span id="labelVendedor" style="font-weight:700;color:#73502b;">Vendedor: --</span>
+            <span id="lblAutoRefreshVend" style="font-size:12px;color:#5c6b5e;font-weight:600;">• Auto-refresco 10s</span>
+            <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="cambiarPestaña(event, 'tabVentas')">🎟️ Emitir Ticket (Bs 5.000)</button>
+        <button id="tabBtnResumen" class="tab-btn" onclick="cambiarPestaña(event, 'tabResumenCaja')">📊 Resumen y Cuadre de Caja</button>
+        <button class="tab-btn" onclick="cambiarPestaña(event, 'tabMisTickets')">📋 Mis Tickets</button>
+        <button class="tab-btn" onclick="cambiarPestaña(event, 'tabRanking')">🏆 Ranking Vendedores</button>
+    </div>
+
+    <div id="tabVentas" class="tab-content active">
+        <div class="card">
+            <div class="pote-banner-inline">
+                <div>
+                    <div class="etiqueta">🏆 Pote Acumulado en Vivo</div>
+                    <div class="hipo-tag" id="lblHipodromoPote">Hipódromo: La Rinconada</div>
+                </div>
+                <div class="cifra" id="txtPoteVivoVenta">Bs 0,00</div>
+            </div>
+
+            <h2>1. Hipódromo y Jugador</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nombre del Jugador</label>
+                    <input type="text" id="nombreJugador" placeholder="Nombre del jugador">
+                </div>
+                <div class="form-group">
+                    <label style="color:#1e5620;">🐎 Hipódromo</label>
+                    <select id="hipodromoSeleccion" onchange="alCambiarHipodromo()">
+                        <optgroup label="Principales">
+                            <option value="La Rinconada">La Rinconada</option>
+                            <option value="Valencia">Valencia</option>
+                            <option value="Gulfstream Park">Gulfstream Park</option>
+                            <option value="Churchill Downs">Churchill Downs</option>
+                            <option value="Santa Anita Park">Santa Anita Park</option>
+                            <option value="Saratoga">Saratoga</option>
+                            <option value="Belmont Park">Belmont Park</option>
+                            <option value="Aqueduct">Aqueduct</option>
+                            <option value="Del Mar">Del Mar</option>
+                            <option value="Keeneland">Keeneland</option>
+                            <option value="Tampa Bay Downs">Tampa Bay Downs</option>
+                        </optgroup>
+                        <optgroup label="Nocturnos (EE. UU.)">
+                            <option value="Charles Town">Charles Town (Noche)</option>
+                            <option value="Penn National">Penn National (Noche)</option>
+                            <option value="Mountaineer">Mountaineer (Noche)</option>
+                            <option value="Remington Park">Remington Park (Noche)</option>
+                            <option value="Delta Downs">Delta Downs (Noche)</option>
+                            <option value="Los Alamitos">Los Alamitos (Noche)</option>
+                            <option value="Turfway Park">Turfway Park (Noche)</option>
+                        </optgroup>
+                        <optgroup label="Clase C y Nocturnos">
+                            <option value="Clase C - Nocturno">Clase C - Nocturno</option>
+                            <option value="Clase C - Cuarto de Milla">Clase C - Cuarto de Milla</option>
+                            <option value="Hipódromo Clase C">Hipódromo Clase C</option>
+                            <option value="Rancho Alegre">Rancho Alegre (Clase C)</option>
+                            <option value="Santa Rita">Santa Rita</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <h2>2. Seleccionar 12 Caballos en las 6 Válidas</h2>
+            <p style="font-size:13px;color:#5c6b5e;margin-bottom:10px;">
+                Marque al menos 1 caballo por válida hasta completar <b>12 caballos</b> en total. Con <b>6 aciertos</b> gana el pote acumulado; si nadie pega 6, quienes peguen <b>5 aciertos</b> se reparten el <b>30% del pote acumulado</b>.
+            </p>
+
+            <div id="contenedorSelectoresValidas"></div>
+
+            <div class="contador-12">
+                <span>Caballos Seleccionados: <span id="txtConteoCaballos" style="color:#73502b;">0 / 12</span></span>
+                <span>Costo Ticket Único: <span class="text-green">Bs 5.000,00</span></span>
+            </div>
+
+            <h2 style="margin-top:16px;">3. Datos de Pago Móvil para Cobro de Premio</h2>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Cédula</label><input type="text" id="cedulaPago" placeholder="Ej: 85456325"></div>
+                <div class="form-group"><label>Teléfono</label><input type="text" id="telefonoPago" placeholder="Ej: 0416123456"></div>
+                <div class="form-group">
+                    <label>Banco Destino</label>
+                    <select id="bancoPremioDestino">
+                        <option value="">Seleccione Banco...</option>
+                        <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
+                        <option value="0104 - Venezolano de Crédito">0104 - Venezolano de Crédito</option>
+                        <option value="0105 - Banco Mercantil">0105 - Banco Mercantil</option>
+                        <option value="0108 - Banco Provincial">0108 - Banco Provincial</option>
+                        <option value="0114 - Bancaribe">0114 - Bancaribe</option>
+                        <option value="0115 - Banco Exterior">0115 - Banco Exterior</option>
+                        <option value="0128 - Banco Caroní">0128 - Banco Caroní</option>
+                        <option value="0134 - Banesco">0134 - Banesco</option>
+                        <option value="0137 - Banco Sofitasa">0137 - Banco Sofitasa</option>
+                        <option value="0138 - Banco Plaza">0138 - Banco Plaza</option>
+                        <option value="0151 - BFC Banco Fondo Común">0151 - BFC Banco Fondo Común</option>
+                        <option value="0156 - 100% Banco">0156 - 100% Banco</option>
+                        <option value="0157 - DelSur">0157 - DelSur</option>
+                        <option value="0163 - Banco del Tesoro">0163 - Banco del Tesoro</option>
+                        <option value="0166 - Banco Agrícola de Venezuela">0166 - Banco Agrícola de Venezuela</option>
+                        <option value="0168 - Bancrecer">0168 - Bancrecer</option>
+                        <option value="0169 - Mi Banco">0169 - Mi Banco</option>
+                        <option value="0171 - Banco Activo">0171 - Banco Activo</option>
+                        <option value="0172 - Bancamiga">0172 - Bancamiga</option>
+                        <option value="0174 - Banplus">0174 - Banplus</option>
+                        <option value="0175 - Banco Bicentenario">0175 - Banco Bicentenario</option>
+                        <option value="0177 - BANFANB">0177 - BANFANB</option>
+                        <option value="0191 - BNC">0191 - BNC</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="avisoCierreHipodromo" class="aviso-cierre"></div>
+            <button id="btnEmitirTicket" class="btn-primary" onclick="emitirTicketUnico()">🎟️ Emitir Ticket PEGASEIS Online (Bs 5.000)</button>
+        </div>
+    </div>
+
+    <div id="tabResumenCaja" class="tab-content">
+        <div class="card" style="max-width:640px;">
+            <h2>Resumen de Caja y Pote PEGASEIS</h2>
+            <div class="summary-row"><span>Tickets Emitidos:</span><span id="txtTickets">0</span></div>
+            <div class="summary-row"><span>Ventas Totales (Bs 5.000 c/u):</span><span id="txtVentas" class="text-green">Bs 0,00</span></div>
+            <div class="summary-row"><span>Comisión Vendedor (15% de Ventas):</span><span id="txtComisionVendedor" class="text-green">Bs 0,00</span></div>
+            <div class="summary-row"><span>Neto a Enviar al Admin:</span><span id="txtNetoEnviarCaja" style="color:#142417;font-weight:800;">Bs 0,00</span></div>
+            <div class="summary-row"><span>Aporte Neto al Pote (70% de Ventas):</span><span id="txtAportePoteCaja" class="text-green">Bs 0,00</span></div>
+            <div class="summary-row"><span>Pote Acumulado en Vivo (<span id="lblHipodromoCaja">La Rinconada</span>):</span><span id="txtPoteVivoCaja" style="color:#73502b;font-weight:800;">Bs 0,00</span></div>
+            <div class="summary-row"><span>Estado Cuadre de Caja:</span><span id="txtEstadoCuadre" class="badge-estatus badge-pendiente">PENDIENTE</span></div>
+            <button class="btn-primary" onclick="actualizarTodo()">🔄 Actualizar Caja y Pote</button>
+            <button type="button" class="btn-cuadre" onclick="abrirModalCuadre()">💼 Cuadrar Caja</button>
+        </div>
+    </div>
+
+    <div id="tabMisTickets" class="tab-content">
+        <div class="card" style="max-width:980px;">
+            <h2>🎫 Mis Tickets PEGASEIS Emitidos</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Ticket</th><th>Hipódromo</th><th>Jugador</th><th>Selección / Arrastre</th>
+                            <th>Costo</th><th>Pote / Premio</th><th>Estatus</th><th>Enlace Online</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaMisTickets"><tr><td colspan="8" style="text-align:center;">Cargando...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="tabRanking" class="tab-content">
+        <div class="card" style="max-width:860px;">
+            <h2>🏆 Ranking de Vendedores en Vivo (Jornada)</h2>
+            <p style="font-size:13px;color:#5c6b5e;margin-bottom:12px;">
+                Todos los vendedores activos en la jornada suben o bajan automáticamente según sus ventas. Cada ticket vendido suma <b>Bs 5.000,00</b> y te genera <b>Bs 750,00</b> de comisión (15%), además de los incentivos del podio.
+            </p>
+
+            <div id="tarjetaMotivacionVendedor" class="motivacion-box">
+                <div class="motivacion-header">
+                    <span class="motivacion-puesto" id="lblMotivacionPuesto">🔥 Tu ritmo de hoy</span>
+                    <span class="motivacion-meta" id="lblMotivacionMeta">Comisión 15%: Bs 0,00</span>
+                </div>
+                <div class="motivacion-texto" id="lblMotivacionTexto">Emite tu primer ticket para iniciar tu escalada en la jornada.</div>
+                <div class="motivacion-sub" id="lblMotivacionSub"></div>
+            </div>
+
+            <div id="podioVendedoresVendedor" class="podio-grid">
+                <div class="podio-card"><div class="podio-sub">Cargando podio...</div></div>
+            </div>
+
+            <h2 style="margin-top:8px;">📋 Tabla General de Vendedores Activos</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Puesto</th>
+                            <th>Vendedor</th>
+                            <th>Tickets</th>
+                            <th>Ventas</th>
+                            <th>Distancia al Siguiente</th>
+                            <th>Impulso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaRankingGeneral">
+                        <tr><td colspan="6" style="text-align:center;">Cargando vendedores...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal inmediato del Ticket Digital recién emitido -->
+    <div id="modalTicketEmitido" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🎟️ Ticket Digital Emitido</h3>
+                <button type="button" class="btn-close-modal" onclick="cerrarModalTicketEmitido()">✕</button>
+            </div>
+            <div class="ticket-preview-box">
+                <div class="tk-id" id="tkEmitidoId">Ticket: --</div>
+                <p><strong>Jugador:</strong> <span id="tkEmitidoJugador">--</span></p>
+                <p><strong>Hipódromo:</strong> <span id="tkEmitidoHipodromo">--</span></p>
+                <p><strong>Selección (12 Caballos):</strong> <span id="tkEmitidoSeleccion">--</span></p>
+                <p><strong>Monto:</strong> <span class="text-green">Bs 5.000,00</span></p>
+                <p><strong>Pote Acumulado en Vivo:</strong> <span id="tkEmitidoPote" style="color:#73502b;font-weight:800;">Bs 0,00</span></p>
+                <div class="ticket-link-box" id="tkEmitidoEnlace">--</div>
+            </div>
+            <div class="wa-actions-grid">
+                <button type="button" class="btn-wa-lg" onclick="enviarTicketEmitidoWhatsApp(true)">📲 Enviar al Teléfono del Jugador</button>
+                <button type="button" class="btn-wa-lg" style="background-color:#235224;" onclick="enviarTicketEmitidoWhatsApp(false)">📤 Compartir en WhatsApp</button>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" style="flex:1;" onclick="copiarEnlaceTicketEmitido()">🔗 Copiar Enlace</button>
+                <button type="button" class="btn-secondary" style="flex:1;" onclick="cerrarModalTicketEmitido()">Listo / Seguir Vendiendo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana emergente (Popup) para cuadrar caja con el administrador -->
+    <div id="modalCuadre" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>💼 Cuadrar Caja con el Admin</h3>
+                <button type="button" class="btn-close-modal" onclick="cerrarModalCuadre()">✕</button>
+            </div>
+            <div class="admin-pago-box">
+                <p><strong>Datos del Administrador:</strong></p>
+                <p><strong>Banco:</strong> <span id="modalAdminBanco"></span></p>
+                <p><strong>Cédula:</strong> <span id="modalAdminCedula"></span></p>
+                <p><strong>Teléfono:</strong> <span id="modalAdminTelefono"></span></p>
+                <p style="margin-top:6px;color:#1e5620;"><strong>Ventas Reportadas:</strong> <span id="modalVentasMonto">Bs 0,00</span></p>
+                <p style="color:#73502b;"><strong>Su Comisión (15%):</strong> <span id="modalComisionMonto">Bs 0,00</span></p>
+                <p class="neto-destacado"><strong>Monto Neto a Enviar:</strong> <span id="modalNetoEnviarMonto" style="color:#1e5620;">Bs 0,00</span></p>
+                <button type="button" id="btnCopiarDatosBanco" class="btn-copy-banco" onclick="copiarDatosBancoAdmin()">📋 Copiar Todos los Datos del Banco</button>
+            </div>
+            <div class="form-group">
+                <label>Referencia de Pago para Aprobación del Admin</label>
+                <input type="text" id="inputRefCuadreModal" placeholder="Ingrese número de referencia">
+            </div>
+            <button type="button" class="btn-primary" onclick="enviarCuadreCajaAdmin()">✅ Enviar Referencia y Solicitar Aprobación</button>
+        </div>
+    </div>
+
+    <script>
+        const URL_WEB_APP = "https://script.google.com/macros/s/AKfycbwSGBsR7YRlVyl3uuJztSc1i02S0a2McJY_mulOtSf2QzzgZ993m-UUFsYoM4g2QupJTw/exec";
+        const URL_VER_TICKET_BASE = window.location.href.replace(/[^\/]*$/, "ver-ticket.html");
+        const INTERVALO_AUTO_REFRESCO_VENDEDOR_MS = 10000;
+        const PRECIO_TICKET = 5000;
+
+        const DATOS_PAGO_ADMIN = {
+            banco: "0134 Banesco",
+            cedula: "19.466.062",
+            telefono: "04149443028"
+        };
+
+        let seleccionValidas = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+        let poteActualGlobal = 0;
+        let metricasVendedorActual = { ventas: 0, premios: 0, comisionVendedor: 0, netoEnviar: 0 };
+        let ultimoTicketEmitido = null;
+        let mapaCarrerasPorHipo = {};
+        let mapaResultadosPorHipo = {};
+        let horasInicioPorHipodromo = {};
+        let incentivosPodioVendedor = { 1: "", 2: "", 3: "" };
+        let ultimoRankingTickets = [];
+
+        (function activarProteccionBasica() {
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('selectstart', function(e) {
+                var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+                    e.preventDefault();
+                }
+            });
+            document.addEventListener('keydown', function(e) {
+                var k = (e.key || '').toLowerCase();
+                var ctrlOrMeta = e.ctrlKey || e.metaKey;
+                if (
+                    e.key === 'F12' ||
+                    (ctrlOrMeta && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+                    (ctrlOrMeta && (k === 'u' || k === 's'))
+                ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            });
+        })();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const u = localStorage.getItem("usuarioPegaseisVendedor");
+            if (u) {
+                document.getElementById("loginOverlay").style.display = "none";
+                document.getElementById("labelVendedor").innerText = "Vendedor: " + u;
+            }
+            construirSelectoresValidas();
+            cargarCarrerasYResultados();
+            actualizarTodo();
+
+            setInterval(() => {
+                if (document.hidden || vendedorEstaEscribiendo()) return;
+                actualizarPoteVista();
+                cargarCarrerasYResultados();
+                evaluarBloqueoCincoMinutos();
+                actualizarSoloTicketsYRanking();
+                const lbl = document.getElementById("lblAutoRefreshVend");
+                if (lbl) {
+                    const hora = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    lbl.innerText = "• Auto-refresco 10s (" + hora + ")";
+                }
+            }, INTERVALO_AUTO_REFRESCO_VENDEDOR_MS);
+        });
+
+        function vendedorEstaEscribiendo() {
+            const modalAbierto = document.querySelector('.modal-backdrop.open');
+            if (modalAbierto) return true;
+            const active = document.activeElement;
+            if (!active) return false;
+            const tag = active.tagName ? active.tagName.toLowerCase() : "";
+            return (tag === "input" || tag === "select" || tag === "textarea");
+        }
+
+        function limpiarCamposPagoMovil() {
+            const cedEl = document.getElementById("cedulaPago");
+            const telEl = document.getElementById("telefonoPago");
+            const bcoEl = document.getElementById("bancoPremioDestino");
+            if (cedEl) cedEl.value = "";
+            if (telEl) telEl.value = "";
+            if (bcoEl) bcoEl.value = "";
+        }
+
+        function formatBs(valor) {
+            return "Bs " + Number(valor || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatearIncentivoPodio(valor) {
+            var limpio = String(valor || "").trim();
+            if (!limpio) return "";
+            if (/^-?\d+(\.\d+)?$/.test(limpio)) {
+                return formatBs(Number(limpio));
+            }
+            return limpio;
+        }
+
+        function cargarIncentivosPodioVendedor() {
+            fetch(`${URL_WEB_APP}?action=getIncentivosPodio`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d && d.success && d.premios) {
+                        incentivosPodioVendedor = {
+                            1: d.premios[1] !== undefined ? String(d.premios[1]).trim() : "",
+                            2: d.premios[2] !== undefined ? String(d.premios[2]).trim() : "",
+                            3: d.premios[3] !== undefined ? String(d.premios[3]).trim() : ""
+                        };
+                        renderizarPodioEnVendedor(ultimoRankingTickets);
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function copiarDatosBancoAdmin() {
+            recalcularNetoEnviar();
+            const texto = [
+                `Banco: ${DATOS_PAGO_ADMIN.banco}`,
+                `Cédula: ${DATOS_PAGO_ADMIN.cedula}`,
+                `Teléfono: ${DATOS_PAGO_ADMIN.telefono}`,
+                `Monto Neto a Enviar: ${formatBs(metricasVendedorActual.netoEnviar)}`
+            ].join("\n");
+
+            const btn = document.getElementById("btnCopiarDatosBanco");
+            const marcarCopiado = () => {
+                if (!btn) return;
+                const textoOriginal = btn.innerText;
+                btn.innerText = "✅ Datos Copiados";
+                btn.classList.add("copiado");
+                setTimeout(() => {
+                    btn.innerText = textoOriginal;
+                    btn.classList.remove("copiado");
+                }, 2000);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(marcarCopiado).catch(() => {
+                    copiarTextoFallback(texto);
+                    marcarCopiado();
+                });
+            } else {
+                copiarTextoFallback(texto);
+                marcarCopiado();
+            }
+        }
+
+        function copiarTextoFallback(texto) {
+            const area = document.createElement("textarea");
+            area.value = texto;
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(area);
+        }
+
+        function intentarLogin(e) {
+            e.preventDefault();
+            var user = document.getElementById("loginUsuario").value.trim();
+            var pass = document.getElementById("loginPassword").value.trim();
+            fetch(`${URL_WEB_APP}?action=login&usuario=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) {
+                        var uVal = String(d.usuario || user).trim().toUpperCase();
+                        localStorage.setItem("usuarioPegaseisVendedor", uVal);
+                        document.getElementById("loginOverlay").style.display = "none";
+                        document.getElementById("labelVendedor").innerText = "Vendedor: " + uVal;
+                        actualizarTodo();
+                    } else {
+                        var err = document.getElementById("loginError");
+                        err.innerText = d.message || "Credenciales inválidas";
+                        err.style.display = "block";
+                    }
+                });
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem("usuarioPegaseisVendedor");
+            window.location.reload();
+        }
+
+        function cambiarPestaña(evt, tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+            if (tabId === 'tabRanking') cargarIncentivosPodioVendedor();
+        }
+
+        function alCambiarHipodromo() {
+            seleccionValidas = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+            construirSelectoresValidas();
+            actualizarPoteVista();
+            evaluarBloqueoCincoMinutos();
+        }
+
+        function parsearHoraHipodromo(valorHora, fechaStr) {
+            if (!valorHora) return null;
+            if (valorHora instanceof Date && !isNaN(valorHora.getTime())) {
+                const base = fechaStr && /^\d{4}-\d{2}-\d{2}$/.test(String(fechaStr).trim())
+                    ? new Date(`${String(fechaStr).trim()}T00:00:00`)
+                    : new Date();
+                base.setHours(valorHora.getHours(), valorHora.getMinutes(), 0, 0);
+                return base;
+            }
+
+            let texto = String(valorHora).trim().toLowerCase().replace(/\./g, ":").replace(/\s+/g, " ");
+            const match = texto.match(/^(\d{1,2})(?::(\d{1,2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/i);
+            if (!match) return null;
+
+            let horas = parseInt(match[1], 10);
+            let minutos = match[2] ? parseInt(match[2], 10) : 0;
+            const meridiano = (match[3] || "").replace(/\./g, "").toLowerCase();
+
+            if (meridiano === "pm" && horas < 12) horas += 12;
+            if (meridiano === "am" && horas === 12) horas = 0;
+
+            const fechaBase = fechaStr && /^\d{4}-\d{2}-\d{2}$/.test(String(fechaStr).trim())
+                ? new Date(`${String(fechaStr).trim()}T00:00:00`)
+                : new Date();
+
+            fechaBase.setHours(horas, minutos, 0, 0);
+            return isNaN(fechaBase.getTime()) ? null : fechaBase;
+        }
+
+        function indexarPrimerasHorasCarreras(filas) {
+            const mapa = {};
+            (filas || []).forEach(c => {
+                const hipo = String(c.Hipodromo || c.hipodromo || "").trim();
+                const horaRaw = c.Hora || c.hora || "";
+                const fechaRaw = c.Fecha || c.fecha || "";
+                if (!hipo || !horaRaw) return;
+
+                const dt = parsearHoraHipodromo(horaRaw, fechaRaw);
+                if (!dt || isNaN(dt.getTime())) return;
+
+                if (!mapa[hipo] || dt.getTime() < mapa[hipo].fechaHora.getTime()) {
+                    mapa[hipo] = {
+                        fechaHora: dt,
+                        textoOriginal: String(horaRaw).trim()
+                    };
+                }
+            });
+            horasInicioPorHipodromo = mapa;
+            evaluarBloqueoCincoMinutos();
+        }
+
+        function evaluarBloqueoCincoMinutos() {
+            const hipo = document.getElementById("hipodromoSeleccion")?.value;
+            const btnEmitir = document.getElementById("btnEmitirTicket");
+            const avisoEl = document.getElementById("avisoCierreHipodromo");
+            const info = hipo ? horasInicioPorHipodromo[hipo] : null;
+
+            if (!info) {
+                if (btnEmitir) {
+                    btnEmitir.disabled = false;
+                    btnEmitir.style.opacity = "1";
+                    btnEmitir.style.cursor = "pointer";
+                }
+                if (avisoEl) {
+                    avisoEl.style.display = "none";
+                    avisoEl.innerText = "";
+                }
+                return { bloqueado: false, mensaje: "" };
+            }
+
+            const ahora = new Date();
+            const horaCierre = new Date(info.fechaHora.getTime() - 5 * 60 * 1000);
+            const bloqueado = ahora.getTime() >= horaCierre.getTime();
+
+            const mensaje = bloqueado
+                ? `⛔ Ventas cerradas para ${hipo}: la primera carrera inicia a las ${info.textoOriginal} (cierre 5 min antes).`
+                : `🕒 Primera carrera de ${hipo}: ${info.textoOriginal} (cierre de ventas 5 min antes).`;
+
+            if (btnEmitir) {
+                btnEmitir.disabled = bloqueado;
+                btnEmitir.style.opacity = bloqueado ? "0.55" : "1";
+                btnEmitir.style.cursor = bloqueado ? "not-allowed" : "pointer";
+            }
+            if (avisoEl) {
+                avisoEl.style.display = "block";
+                avisoEl.style.color = bloqueado ? "#a93226" : "#1e5620";
+                avisoEl.style.borderColor = bloqueado ? "#e74c3c" : "#d4c5a9";
+                avisoEl.innerText = mensaje;
+            }
+
+            return { bloqueado, mensaje };
+        }
+
+        function cargarCarrerasYResultados() {
+            var hipoActual = document.getElementById("hipodromoSeleccion").value;
+
+            fetch(`${URL_WEB_APP}?action=getCarreras`)
+                .then(r => r.json())
+                .then(data => {
+                    mapaCarrerasPorHipo = {};
+                    if (data && data.success && Array.isArray(data.data)) {
+                        indexarPrimerasHorasCarreras(data.data);
+                        data.data.forEach(c => {
+                            var hipo = String(c.Hipodromo || c.hipodromo || hipoActual).trim();
+                            var validaName = String(c.carrera || c.Valida || "").trim();
+                            var match = validaName.match(/(\d+)/);
+                            if (match) {
+                                var idx = parseInt(match[1], 10);
+                                var numCab = parseInt(c.numero || "", 10);
+                                if (idx >= 1 && idx <= 6 && !isNaN(numCab) && numCab > 0) {
+                                    if (!mapaCarrerasPorHipo[hipo]) mapaCarrerasPorHipo[hipo] = {};
+                                    if (!mapaCarrerasPorHipo[hipo][idx]) mapaCarrerasPorHipo[hipo][idx] = [];
+                                    mapaCarrerasPorHipo[hipo][idx].push({
+                                        numero: String(numCab),
+                                        estado: String(c.estado || "").trim().toLowerCase()
+                                    });
+                                }
+                            }
+                        });
+                    }
+                    construirSelectoresValidas();
+                })
+                .catch(() => {});
+
+            fetch(`${URL_WEB_APP}?action=getResultados`)
+                .then(r => r.json())
+                .then(resRes => {
+                    mapaResultadosPorHipo = {};
+                    if (resRes && resRes.success && Array.isArray(resRes.data)) {
+                        resRes.data.forEach(row => {
+                            var hipo = String(row.Hipodromo || row.hipodromo || hipoActual).trim().toLowerCase();
+                            var nombreValida = String(row.Valida || row.valida || row.carrera || "").trim();
+                            var match = nombreValida.match(/(\d+)/);
+                            if (match) {
+                                var idx = parseInt(match[1], 10);
+                                if (idx >= 1 && idx <= 6) {
+                                    var puestos = parseInt(row.puestosValidos || "1", 10) || 1;
+                                    var g1 = String(row.CaballoGanador || "").trim();
+                                    var g2 = String(row["2do lugar"] || "").trim();
+                                    var g3 = String(row["3er lugar"] || "").trim();
+                                    var ganadores = [g1, g2, g3].filter(Boolean).slice(0, puestos);
+                                    if (!mapaResultadosPorHipo[hipo]) mapaResultadosPorHipo[hipo] = {};
+                                    mapaResultadosPorHipo[hipo][idx] = {
+                                        oficial: ganadores.length > 0,
+                                        ganadores: ganadores
+                                    };
+                                }
+                            }
+                        });
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function obtenerInscritosValida(hipodromo, validaIdx) {
+            var porHipo = mapaCarrerasPorHipo[hipodromo];
+            if (porHipo && Array.isArray(porHipo[validaIdx])) return porHipo[validaIdx];
+            return [];
+        }
+
+        function obtenerEstadoCasillaValida(inscritos, num) {
+            if (!Array.isArray(inscritos) || inscritos.length === 0) {
+                return { participando: true, retirado: false };
+            }
+            var info = inscritos.find(c => parseInt(c.numero, 10) === num);
+            if (!info) {
+                return { participando: false, retirado: false };
+            }
+            var esRetirado = Boolean(info.estado && info.estado.toLowerCase().includes("retirado"));
+            return { participando: !esRetirado, retirado: esRetirado };
+        }
+
+        function obtenerNumeroRealConArrastre(hipodromo, validaIdx, numeroJugado) {
+            var inscritos = obtenerInscritosValida(hipodromo, validaIdx);
+            var numActual = parseInt(numeroJugado, 10);
+            if (isNaN(numActual)) return String(numeroJugado);
+
+            if (inscritos.length === 0) {
+                return (numActual > 14) ? "1" : String(numActual);
+            }
+
+            var numsInscritos = inscritos
+                .map(c => parseInt(c.numero, 10))
+                .filter(n => !isNaN(n) && n > 0);
+            var maxCaballos = numsInscritos.length > 0 ? Math.max(...numsInscritos) : 14;
+
+            var maxIter = Math.max(35, maxCaballos * 3);
+            while (maxIter > 0) {
+                var info = inscritos.find(c => parseInt(c.numero, 10) === numActual);
+                var esRetirado = !info || (info.estado && info.estado.toLowerCase().includes("retirado"));
+                if (esRetirado) {
+                    numActual++;
+                    if (numActual > maxCaballos) {
+                        numActual = 1;
+                    }
+                } else {
+                    break;
+                }
+                maxIter--;
+            }
+            return String(numActual);
+        }
+
+        function evaluarSeleccionPegaseis(hipodromo, seleccionStr) {
+            var hipoKey = String(hipodromo || "La Rinconada").trim().toLowerCase();
+            var resultadoValidas = mapaResultadosPorHipo[hipoKey] || {};
+            var tieneAlgunaVencedora = false;
+            var fallos = 0;
+            var aciertos = 0;
+            var oficialesCount = 0;
+
+            var bloques = String(seleccionStr || "").split("|");
+            for (var i = 1; i <= 6; i++) {
+                var infoValida = resultadoValidas[i];
+                var ganadoresValida = (infoValida && infoValida.oficial) ? (infoValida.ganadores || []) : [];
+                if (ganadoresValida.length === 0) continue;
+
+                oficialesCount++;
+                var bloqueMatch = bloques.find(b => b.trim().startsWith(i + ")"));
+                if (!bloqueMatch) {
+                    fallos++;
+                    continue;
+                }
+
+                var numsStr = bloqueMatch.split(")")[1] || "";
+                var elegidos = numsStr.split("-").map(x => x.trim()).filter(Boolean);
+                if (elegidos.length === 0) {
+                    fallos++;
+                    continue;
+                }
+
+                tieneAlgunaVencedora = true;
+                var acertadaEnValida = elegidos.some(numJug => {
+                    var numEfectivo = obtenerNumeroRealConArrastre(hipodromo, i, numJug);
+                    return ganadoresValida.includes(numEfectivo);
+                });
+
+                if (acertadaEnValida) {
+                    aciertos++;
+                } else {
+                    fallos++;
+                }
+            }
+
+            var todasOficiales = (oficialesCount === 6);
+            var caidaPorFallos = (fallos >= 2);
+            var cerradaSinPremio = (todasOficiales && aciertos < 6);
+
+            return {
+                tieneResultados: tieneAlgunaVencedora,
+                fallos: fallos,
+                aciertos: aciertos,
+                todasOficiales: todasOficiales,
+                caida: (caidaPorFallos || cerradaSinPremio)
+            };
+        }
+
+        function construirSelectoresValidas() {
+            var cont = document.getElementById("contenedorSelectoresValidas");
+            if (!cont) return;
+            var hipo = document.getElementById("hipodromoSeleccion").value;
+            var html = "";
+
+            for (let i = 1; i <= 6; i++) {
+                var inscritos = obtenerInscritosValida(hipo, i);
+                var tieneProgramacion = inscritos.length > 0;
+                var maxCaballos = 14;
+                if (tieneProgramacion) {
+                    var nums = inscritos.map(c => parseInt(c.numero, 10) || 0).filter(n => n > 0);
+                    if (nums.length > 0) maxCaballos = Math.max(14, ...nums);
+                }
+
+                seleccionValidas[i] = (seleccionValidas[i] || []).filter(n => {
+                    var est = obtenerEstadoCasillaValida(inscritos, n);
+                    return est.participando;
+                });
+
+                var activosCount = tieneProgramacion
+                    ? inscritos.filter(c => !(c.estado && c.estado.toLowerCase().includes("retirado"))).length
+                    : 0;
+                var infoValidaTexto = tieneProgramacion
+                    ? `<span style="font-size:11px;color:#5c6b5e;font-weight:600;">(${activosCount} en gateras)</span>`
+                    : "";
+
+                html += `<div class="valida-box">
+                    <div class="valida-title">
+                        <span>${i}ª Válida ${infoValidaTexto}</span>
+                        <span id="lblSelV${i}" style="color:#1e5620;">Elegidos: --</span>
+                    </div>
+                    <div class="valida-buttons">`;
+
+                for (let num = 1; num <= maxCaballos; num++) {
+                    var estadoCasilla = obtenerEstadoCasillaValida(inscritos, num);
+                    var sel = (estadoCasilla.participando && seleccionValidas[i].includes(num)) ? "selected" : "";
+                    var claseEstado = estadoCasilla.retirado
+                        ? "retirado"
+                        : (!estadoCasilla.participando ? "no-inscrito" : "");
+                    var disabledAttr = !estadoCasilla.participando ? "disabled" : "";
+                    var titleAttr = estadoCasilla.retirado
+                        ? 'title="Ejemplar Retirado"'
+                        : (!estadoCasilla.participando ? 'title="No participa en esta válida"' : '');
+
+                    html += `<button type="button" class="num-btn ${sel} ${claseEstado}" ${disabledAttr} ${titleAttr} onclick="toggleCaballo(${i}, ${num})">${num}</button>`;
+                }
+                html += `</div></div>`;
+            }
+            cont.innerHTML = html;
+            refrescarConteo12();
+        }
+
+        function toggleCaballo(validaIdx, num) {
+            var hipo = document.getElementById("hipodromoSeleccion").value;
+            var inscritos = obtenerInscritosValida(hipo, validaIdx);
+            var estadoCasilla = obtenerEstadoCasillaValida(inscritos, num);
+            if (!estadoCasilla.participando) {
+                return;
+            }
+
+            var arr = seleccionValidas[validaIdx];
+            var pos = arr.indexOf(num);
+            if (pos > -1) {
+                arr.splice(pos, 1);
+            } else {
+                if (totalCaballosSeleccionados() >= 12) {
+                    alert("Ya seleccionaste los 12 caballos permitidos en el ticket de PEGASEIS.");
+                    return;
+                }
+                arr.push(num);
+                arr.sort((a, b) => a - b);
+            }
+            construirSelectoresValidas();
+        }
+
+        function totalCaballosSeleccionados() {
+            var sum = 0;
+            for (var i = 1; i <= 6; i++) sum += seleccionValidas[i].length;
+            return sum;
+        }
+
+        function refrescarConteo12() {
+            var tot = totalCaballosSeleccionados();
+            var el = document.getElementById("txtConteoCaballos");
+            el.innerText = tot + " / 12";
+            el.style.color = (tot === 12) ? "#1e5620" : "#a93226";
+
+            for (var i = 1; i <= 6; i++) {
+                var lbl = document.getElementById("lblSelV" + i);
+                if (lbl) lbl.innerText = seleccionValidas[i].length ? ("Elegidos: " + seleccionValidas[i].join("-")) : "Elegidos: --";
+            }
+        }
+
+        function formatearSeleccion12() {
+            var partes = [];
+            for (var i = 1; i <= 6; i++) {
+                partes.push(`${i}) ${seleccionValidas[i].join("-")}`);
+            }
+            return partes.join(" | ");
+        }
+
+        function aplicarPoteEnPantalla(valor, hipodromoNombre) {
+            poteActualGlobal = Number(valor || 0);
+            var texto = formatBs(poteActualGlobal);
+            document.getElementById("txtPoteVivoVenta").innerText = texto;
+            document.getElementById("txtPoteVivoCaja").innerText = texto;
+            if (hipodromoNombre) {
+                document.getElementById("lblHipodromoPote").innerText = "Hipódromo: " + hipodromoNombre;
+                document.getElementById("lblHipodromoCaja").innerText = hipodromoNombre;
+            }
+        }
+
+        function actualizarPoteVista() {
+            var hipo = document.getElementById("hipodromoSeleccion").value;
+            document.getElementById("lblHipodromoPote").innerText = "Hipódromo: " + hipo;
+            document.getElementById("lblHipodromoCaja").innerText = hipo;
+            fetch(`${URL_WEB_APP}?action=getPote&hipodromo=${encodeURIComponent(hipo)}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d && d.success) {
+                        aplicarPoteEnPantalla(d.poteAcumuladoVivo, hipo);
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function normalizarTelefonoWhatsApp(tel) {
+            var limpio = String(tel || "").replace(/\D/g, "");
+            if (!limpio) return "";
+            if (limpio.startsWith("0") && limpio.length === 11) {
+                return "58" + limpio.substring(1);
+            }
+            return limpio;
+        }
+
+        function construirMensajeWhatsApp(tk) {
+            var linkOnline = `${URL_VER_TICKET_BASE}?token=${encodeURIComponent(tk.ticketId)}`;
+            return `🐎 *PEGASEIS HÍPICO ONLINE* 🐎\n\n` +
+                   `Jugador: *${tk.jugador}*\n` +
+                   `Hipódromo: *${tk.hipodromo}*\n` +
+                   `Ticket: *${tk.ticketId}* (Bs 5.000)\n` +
+                   `Selección (12 caballos): ${tk.seleccion}\n` +
+                   `💰 *Pote Acumulado en Vivo:* ${formatBs(tk.poteVivo)}\n\n` +
+                   `🌐 Ver ticket y pote en vivo: ${linkOnline}`;
+        }
+
+        function abrirModalTicketEmitido(tk) {
+            ultimoTicketEmitido = tk;
+            var linkOnline = `${URL_VER_TICKET_BASE}?token=${encodeURIComponent(tk.ticketId)}`;
+            document.getElementById("tkEmitidoId").innerText = "Ticket: " + tk.ticketId;
+            document.getElementById("tkEmitidoJugador").innerText = tk.jugador;
+            document.getElementById("tkEmitidoHipodromo").innerText = tk.hipodromo;
+            document.getElementById("tkEmitidoSeleccion").innerText = tk.seleccion;
+            document.getElementById("tkEmitidoPote").innerText = formatBs(tk.poteVivo);
+            document.getElementById("tkEmitidoEnlace").innerText = linkOnline;
+            document.getElementById("modalTicketEmitido").classList.add("open");
+        }
+
+        function cerrarModalTicketEmitido() {
+            document.getElementById("modalTicketEmitido").classList.remove("open");
+        }
+
+        function enviarTicketEmitidoWhatsApp(usarTelefonoJugador) {
+            if (!ultimoTicketEmitido) return;
+            var msg = construirMensajeWhatsApp(ultimoTicketEmitido);
+            var telWa = usarTelefonoJugador ? normalizarTelefonoWhatsApp(ultimoTicketEmitido.telefono) : "";
+            var urlWa = telWa
+                ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(telWa)}&text=${encodeURIComponent(msg)}`
+                : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+            window.open(urlWa, '_blank');
+        }
+
+        function copiarEnlaceTicketEmitido() {
+            if (!ultimoTicketEmitido) return;
+            var linkOnline = `${URL_VER_TICKET_BASE}?token=${encodeURIComponent(ultimoTicketEmitido.ticketId)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(linkOnline).then(() => alert("✅ Enlace del ticket copiado."));
+            } else {
+                prompt("Copie el enlace del ticket:", linkOnline);
+            }
+        }
+
+        function emitirTicketUnico() {
+            const estadoCierre = evaluarBloqueoCincoMinutos();
+            if (estadoCierre.bloqueado) {
+                alert(estadoCierre.mensaje);
+                return;
+            }
+
+            var tot = totalCaballosSeleccionados();
+            if (tot !== 12) {
+                alert("Debes seleccionar exactamente 12 caballos entre las 6 válidas (llevas " + tot + ").");
+                return;
+            }
+            for (var i = 1; i <= 6; i++) {
+                if (seleccionValidas[i].length === 0) {
+                    alert("Debes seleccionar al menos 1 caballo en la Válida " + i + ".");
+                    return;
+                }
+            }
+
+            var ced = document.getElementById("cedulaPago").value.trim();
+            var tel = document.getElementById("telefonoPago").value.trim();
+            var bco = document.getElementById("bancoPremioDestino").value;
+            if (!ced || !tel || !bco) {
+                alert("Complete Cédula, Teléfono y Banco del jugador.");
+                return;
+            }
+
+            var vendedor = localStorage.getItem("usuarioPegaseisVendedor") || "Taquilla 01";
+            var jugador = document.getElementById("nombreJugador").value.trim() || "Anónimo";
+            var hipodromo = document.getElementById("hipodromoSeleccion").value;
+            var selStr = formatearSeleccion12();
+
+            var url = `${URL_WEB_APP}?action=registrarTicketControlado&vendedorId=${encodeURIComponent(vendedor)}&jugador=${encodeURIComponent(jugador)}&hipodromo=${encodeURIComponent(hipodromo)}&combinacion=${encodeURIComponent(selStr)}&monto=5000&banco=${encodeURIComponent(bco)}&telefono=${encodeURIComponent(tel)}&cedulaPago=${encodeURIComponent(ced)}&referencia=`;
+
+            fetch(url)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) {
+                        var poteVivoNuevo = (d.poteAcumuladoVivo !== undefined)
+                            ? Number(d.poteAcumuladoVivo)
+                            : (poteActualGlobal + 3500);
+                        aplicarPoteEnPantalla(poteVivoNuevo, hipodromo);
+
+                        var datosTicket = {
+                            ticketId: d.ticketId,
+                            jugador: jugador,
+                            hipodromo: hipodromo,
+                            seleccion: selStr,
+                            telefono: tel,
+                            poteVivo: poteVivoNuevo
+                        };
+
+                        seleccionValidas = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+                        construirSelectoresValidas();
+                        document.getElementById("nombreJugador").value = "";
+                        limpiarCamposPagoMovil();
+                        actualizarTodo();
+                        abrirModalTicketEmitido(datosTicket);
+                    } else {
+                        alert("⚠️ " + (d.mensaje || "No se pudo emitir el ticket."));
+                    }
+                });
+        }
+
+        function recalcularNetoEnviar() {
+            var neto = metricasVendedorActual.ventas - metricasVendedorActual.comisionVendedor - metricasVendedorActual.premios;
+            if (neto < 0) neto = 0;
+            metricasVendedorActual.netoEnviar = neto;
+            document.getElementById("txtNetoEnviarCaja").innerText = formatBs(neto);
+            document.getElementById("modalNetoEnviarMonto").innerText = formatBs(neto);
+        }
+
+        function abrirModalCuadre() {
+            document.getElementById("modalAdminBanco").innerText = DATOS_PAGO_ADMIN.banco;
+            document.getElementById("modalAdminCedula").innerText = DATOS_PAGO_ADMIN.cedula;
+            document.getElementById("modalAdminTelefono").innerText = DATOS_PAGO_ADMIN.telefono;
+            document.getElementById("modalVentasMonto").innerText = formatBs(metricasVendedorActual.ventas);
+            document.getElementById("modalComisionMonto").innerText = formatBs(metricasVendedorActual.comisionVendedor);
+            recalcularNetoEnviar();
+            const btnCopy = document.getElementById("btnCopiarDatosBanco");
+            if (btnCopy) {
+                btnCopy.innerText = "📋 Copiar Todos los Datos del Banco";
+                btnCopy.classList.remove("copiado");
+            }
+            document.getElementById("modalCuadre").classList.add("open");
+        }
+
+        function cerrarModalCuadre() {
+            document.getElementById("modalCuadre").classList.remove("open");
+        }
+
+        function enviarCuadreCajaAdmin() {
+            var ref = document.getElementById("inputRefCuadreModal").value.trim();
+            if (!ref) {
+                alert("Ingrese el número de referencia del pago para que el administrador apruebe.");
+                return;
+            }
+            var taquilla = localStorage.getItem("usuarioPegaseisVendedor") || "Taquilla 01";
+            var url = `${URL_WEB_APP}?action=registrarMetrica&taquilla=${encodeURIComponent(taquilla)}&ventas=${encodeURIComponent(metricasVendedorActual.ventas)}&premios=${encodeURIComponent(metricasVendedorActual.premios)}&referencia=${encodeURIComponent(ref)}&estatus=PENDIENTE`;
+
+            fetch(url)
+                .then(r => r.json())
+                .then(d => {
+                    if (d && d.success) {
+                        cerrarModalCuadre();
+                        alert("✅ Referencia (" + ref + ") enviada al administrador para aprobación de pago.");
+                        document.getElementById("txtEstadoCuadre").innerText = "PENDIENTE APROBACIÓN (" + ref + ")";
+                        actualizarTodo();
+                    } else {
+                        alert("⚠️ " + ((d && d.mensaje) ? d.mensaje : "No se pudo enviar la referencia."));
+                    }
+                });
+        }
+
+        function compartirWhatsAppOnline(ticketId, jugador, hipodromo, seleccion, poteVivo) {
+            var msg = construirMensajeWhatsApp({
+                ticketId: ticketId,
+                jugador: jugador,
+                hipodromo: hipodromo,
+                seleccion: seleccion,
+                poteVivo: poteVivo
+            });
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function obtenerMensajeMotivacional(posicion, totalVendedores, itemActual, itemArriba, itemAbajo) {
+            const ticketsParaSubir = itemArriba
+                ? Math.max(1, Math.ceil((itemArriba.total - itemActual.total) / PRECIO_TICKET) + ((itemArriba.total - itemActual.total) % PRECIO_TICKET === 0 ? 1 : 0))
+                : 0;
+            const diferenciaBs = itemArriba
+                ? Math.max(PRECIO_TICKET, (itemArriba.total - itemActual.total) + PRECIO_TICKET)
+                : 0;
+
+            const inc1 = formatearIncentivoPodio(incentivosPodioVendedor[1]);
+            const inc2 = formatearIncentivoPodio(incentivosPodioVendedor[2]);
+            const inc3 = formatearIncentivoPodio(incentivosPodioVendedor[3]);
+
+            if (posicion === 1) {
+                const ventajaBs = itemAbajo ? Math.max(0, itemActual.total - itemAbajo.total) : 0;
+                const extraInc1 = inc1 ? ` ¡Defiende el incentivo del 1° lugar (${inc1})!` : "";
+                return {
+                    titulo: `👑 ¡Estás en el 1° Lugar de la Jornada!`,
+                    meta: `Comisión 15%: ${formatBs(itemActual.total * 0.15)}${inc1 ? " • 🎁 " + inc1 : ""}`,
+                    texto: itemAbajo
+                        ? `Estás liderando con ${formatBs(ventajaBs)} de ventaja sobre ${itemAbajo.vendedor}.${extraInc1} ¡No bajes la guardia: cada ticket que emitas amplía tu trono!`
+                        : `¡Dominas el primer lugar de la jornada!${extraInc1} Mantén el ritmo y sigue sumando comisiones en cada jugada.`,
+                    sub: `🎯 Regla de oro: el que deja de vender abre la puerta a quien viene empujando.`
+                };
+            }
+
+            if (posicion === 2) {
+                const metaInc1 = inc1 ? ` • 🥇 1°: ${inc1}` : "";
+                return {
+                    titulo: `🥈 ¡Estás a un paso del 1° Lugar!`,
+                    meta: `A ${ticketsParaSubir} ticket(s) (${formatBs(diferenciaBs)}) del 1° puesto${metaInc1}`,
+                    texto: `Estás pisándole los talones a ${itemArriba.vendedor}. Un empujón de ${ticketsParaSubir} ticket(s) puede ponerte en el 1° lugar${inc1 ? " y pelear por el incentivo de " + inc1 : ""} además de sumar ${formatBs(ticketsParaSubir * PRECIO_TICKET * 0.15)} extra a tu comisión.`,
+                    sub: `⚡ Cada cliente que contactes ahora puede ser el ticket que te dé la punta.`
+                };
+            }
+
+            if (posicion === 3) {
+                const metaInc2 = inc2 ? ` • 🥈 2°: ${inc2}` : "";
+                return {
+                    titulo: `🥉 ¡Estás en el Podio (3° Lugar)!`,
+                    meta: `A ${ticketsParaSubir} ticket(s) (${formatBs(diferenciaBs)}) del 2° puesto${metaInc2}`,
+                    texto: `Ya estás dentro del Top 3${inc3 ? " (incentivo 3° lugar: " + inc3 + ")" : ""}, pero el 2° puesto (${itemArriba.vendedor}) está al alcance. Con ${ticketsParaSubir} ticket(s) más escalas posiciones y aumentas tu ganancia.`,
+                    sub: `🔥 Defiende tu lugar en el podio y ve por el siguiente escalón.`
+                };
+            }
+
+            const puestosParaTop3 = Math.max(1, posicion - 3);
+            const metaInc3 = inc3 ? ` • 🥉 Podio desde: ${inc3}` : "";
+            return {
+                titulo: `🚀 ¡Puesto #${posicion} de ${totalVendedores} — Tu remontada está en marcha!`,
+                meta: `A ${ticketsParaSubir} ticket(s) (${formatBs(diferenciaBs)}) del puesto #${posicion - 1}${metaInc3}`,
+                texto: `Estás a solo ${ticketsParaSubir} ticket(s) de superar a ${itemArriba.vendedor} y a ${puestosParaTop3} escalón(es) de entrar al podio${inc3 ? " (incentivo 3° lugar: " + inc3 + ")" : ""}. ¡Un buen cierre de jornada cambia el tablero en minutos!`,
+                sub: `💡 Tip: escribe a tus clientes habituales antes del cierre de cada válida; ganan ellos con su jugada y ganas tú con tu 15%.`
+            };
+        }
+
+        function renderizarPodioEnVendedor(todosTickets) {
+            const contPodio = document.getElementById("podioVendedoresVendedor");
+            const tbodyRanking = document.getElementById("tablaRankingGeneral");
+            const lblPuesto = document.getElementById("lblMotivacionPuesto");
+            const lblMeta = document.getElementById("lblMotivacionMeta");
+            const lblTexto = document.getElementById("lblMotivacionTexto");
+            const lblSub = document.getElementById("lblMotivacionSub");
+
+            if (!contPodio || !tbodyRanking) return;
+
+            const vendedorActual = (localStorage.getItem("usuarioPegaseisVendedor") || "").trim().toLowerCase();
+            const mapa = {};
+
+            (todosTickets || []).forEach(t => {
+                if (String(t.Estatus || "").trim().toLowerCase() === "anulado") return;
+                const vend = String(t.Vendedor || "Sin Nombre").trim();
+                const monto = parseFloat(t.Monto) || PRECIO_TICKET;
+                if (!mapa[vend]) mapa[vend] = { vendedor: vend, total: 0, cantidad: 0 };
+                mapa[vend].total += monto;
+                mapa[vend].cantidad += 1;
+            });
+
+            const ranking = Object.values(mapa).sort((a, b) => b.total - a.total);
+
+            if (!ranking.length) {
+                contPodio.innerHTML = `<div class="podio-card"><div class="podio-sub">Aún no hay ventas registradas en la jornada.</div></div>`;
+                tbodyRanking.innerHTML = `<tr><td colspan="6" style="text-align:center;">Sin vendedores activos todavía.</td></tr>`;
+                if (lblPuesto) lblPuesto.innerText = "🔥 La jornada está lista para arrancar";
+                if (lblMeta) lblMeta.innerText = "Comisión 15%: Bs 0,00";
+                if (lblTexto) lblTexto.innerText = "¡Sé el primero en emitir un ticket hoy y toma el 1° lugar desde el inicio!";
+                if (lblSub) lblSub.innerText = "";
+                return;
+            }
+
+            const top3 = ranking.slice(0, 3);
+            const medallas = ["🥇 1° Lugar", "🥈 2° Lugar", "🥉 3° Lugar"];
+            const frasesPodio = [
+                "¡Cima de la jornada! Mantén el ritmo para defender el liderazgo.",
+                "¡Muy cerca de la cima! Un par de tickets más pueden darte el 1° lugar.",
+                "¡En el podio! Sigue sumando para escalar al 2° puesto."
+            ];
+
+            contPodio.innerHTML = top3.map((item, idx) => {
+                const puesto = idx + 1;
+                const esMio = vendedorActual && item.vendedor.trim().toLowerCase() === vendedorActual;
+                const incFmt = formatearIncentivoPodio(incentivosPodioVendedor[puesto]);
+                const badgeInc = incFmt
+                    ? `<div class="podio-incentivo">🎁 Incentivo: ${incFmt}</div>`
+                    : "";
+                return `
+                    <div class="podio-card top-${puesto} ${esMio ? 'es-mio' : ''}">
+                        <div class="podio-medalla">${medallas[idx]}</div>
+                        <div class="podio-nombre">${item.vendedor}${esMio ? '<span class="tag-yo">TÚ</span>' : ''}</div>
+                        <div class="podio-monto">${formatBs(item.total)}</div>
+                        <div class="podio-sub">${item.cantidad} ticket(s) vendidos</div>
+                        ${badgeInc}
+                        <div class="podio-frase">${frasesPodio[idx]}</div>
+                    </div>
+                `;
+            }).join("");
+
+            tbodyRanking.innerHTML = ranking.map((item, idx) => {
+                const pos = idx + 1;
+                const esMio = vendedorActual && item.vendedor.trim().toLowerCase() === vendedorActual;
+                const arriba = idx > 0 ? ranking[idx - 1] : null;
+                const faltaBs = arriba ? Math.max(PRECIO_TICKET, (arriba.total - item.total) + PRECIO_TICKET) : 0;
+                const faltaTickets = arriba ? Math.max(1, Math.ceil(faltaBs / PRECIO_TICKET)) : 0;
+
+                const distanciaTexto = pos === 1
+                    ? "👑 Líder actual"
+                    : `A ${faltaTickets} ticket(s) (${formatBs(faltaBs)}) de #${pos - 1}`;
+
+                const impulsoTexto = pos === 1
+                    ? "Defendiendo la cima"
+                    : (pos <= 3 ? "En zona de podio" : "Escalando posiciones");
+
+                return `
+                    <tr class="${esMio ? 'fila-yo' : ''}">
+                        <td><b>#${pos}</b></td>
+                        <td>${item.vendedor}${esMio ? '<span class="tag-yo">TÚ</span>' : ''}</td>
+                        <td>${item.cantidad}</td>
+                        <td class="text-green">${formatBs(item.total)}</td>
+                        <td>${distanciaTexto}</td>
+                        <td>${impulsoTexto}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const idxYo = vendedorActual
+                ? ranking.findIndex(x => x.vendedor.trim().toLowerCase() === vendedorActual)
+                : -1;
+
+            if (idxYo >= 0) {
+                const itemYo = ranking[idxYo];
+                const itemArriba = idxYo > 0 ? ranking[idxYo - 1] : null;
+                const itemAbajo = idxYo < ranking.length - 1 ? ranking[idxYo + 1] : null;
+                const msg = obtenerMensajeMotivacional(idxYo + 1, ranking.length, itemYo, itemArriba, itemAbajo);
+                lblPuesto.innerText = msg.titulo;
+                lblMeta.innerText = msg.meta;
+                lblTexto.innerText = msg.texto;
+                lblSub.innerText = msg.sub;
+            } else {
+                const lider = ranking[0];
+                lblPuesto.innerText = `🔥 ${lider.vendedor} lidera con ${formatBs(lider.total)}`;
+                lblMeta.innerText = `Comisión 15%: ${formatBs(metricasVendedorActual.comisionVendedor)}`;
+                lblTexto.innerText = `Hay ${ranking.length} vendedor(es) activo(s) en la jornada. ¡Emite tu próximo ticket y sube posiciones en el tablero!`;
+                lblSub.innerText = `💡 Cada ticket de Bs 5.000 suma Bs 750,00 de comisión directa.`;
+            }
+        }
+
+        function actualizarSoloTicketsYRanking() {
+            cargarIncentivosPodioVendedor();
+            var vendedor = (localStorage.getItem("usuarioPegaseisVendedor") || "").trim().toLowerCase();
+            fetch(`${URL_WEB_APP}?action=getTickets`)
+                .then(r => r.json())
+                .then(d => {
+                    if (!d || !d.success || !d.data) return;
+                    ultimoRankingTickets = d.data;
+                    renderizarPodioEnVendedor(d.data);
+
+                    var tbody = document.getElementById("tablaMisTickets");
+                    var mios = vendedor ? d.data.filter(t => String(t.Vendedor || "").trim().toLowerCase() === vendedor) : d.data;
+                    var cant = mios.length;
+                    var ventas = cant * PRECIO_TICKET;
+                    var comisionVendedor = ventas * 0.15;
+                    var aportePote = ventas * 0.70;
+
+                    metricasVendedorActual.ventas = ventas;
+                    metricasVendedorActual.comisionVendedor = comisionVendedor;
+
+                    document.getElementById("txtTickets").innerText = cant;
+                    document.getElementById("txtVentas").innerText = formatBs(ventas);
+                    document.getElementById("txtComisionVendedor").innerText = formatBs(comisionVendedor);
+                    document.getElementById("txtAportePoteCaja").innerText = formatBs(aportePote);
+                    recalcularNetoEnviar();
+
+                    if (!mios.length) {
+                        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">Sin tickets emitidos.</td></tr>`;
+                        return;
+                    }
+                    var html = "";
+                    mios.forEach(t => {
+                        var hipoTk = t.Hipodromo || 'La Rinconada';
+                        var estRaw = String(t.Estatus || "Pendiente");
+                        var estL = estRaw.toLowerCase();
+                        var evalRes = evaluarSeleccionPegaseis(hipoTk, t.Seleccion6);
+
+                        var estMostrar = estRaw;
+                        var badge = "badge-pendiente";
+
+                        if (estL.includes('perd') || evalRes.caida) {
+                            badge = "badge-perdido";
+                            estMostrar = estL.includes('perd') ? estRaw : "Caída / Perdedor";
+                        } else if (estL.includes('ganad') || estL.includes('pagad')) {
+                            badge = "badge-ganado";
+                        } else if (evalRes.fallos === 1) {
+                            estMostrar = "En juego (opción 5/6)";
+                        }
+
+                        var poteTk = (t.MontoPremio !== undefined && (estL.includes('ganad') || estL.includes('pagad')) && Number(t.MontoPremio) > 0)
+                            ? Number(t.MontoPremio)
+                            : Number(t.PoteAcumuladoVivo || t.PremioPotencial || poteActualGlobal || 0);
+                        html += `<tr>
+                            <td><b>${t.ID_Ticket}</b></td>
+                            <td>${hipoTk}</td>
+                            <td>${t.Jugador || '-'}</td>
+                            <td>${t.Seleccion6}</td>
+                            <td>Bs 5.000,00</td>
+                            <td class="text-green">${formatBs(poteTk)}</td>
+                            <td><span class="badge-estatus ${badge}">${estMostrar}</span></td>
+                            <td><button class="btn-wa" onclick="compartirWhatsAppOnline('${t.ID_Ticket}', '${(t.Jugador || 'Jugador').replace(/'/g, '')}', '${hipoTk.replace(/'/g, '')}', '${String(t.Seleccion6).replace(/'/g, '')}', ${poteTk})">📱 WhatsApp</button></td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                })
+                .catch(() => {});
+        }
+
+        function actualizarTodo() {
+            actualizarPoteVista();
+            evaluarBloqueoCincoMinutos();
+            var vendedor = (localStorage.getItem("usuarioPegaseisVendedor") || "").trim().toLowerCase();
+
+            fetch(`${URL_WEB_APP}?action=getCajas`)
+                .then(r => r.json())
+                .then(cData => {
+                    if (cData && cData.success && Array.isArray(cData.data) && vendedor) {
+                        var miCaja = cData.data.find(x => String(x.taquilla || "").trim().toLowerCase() === vendedor);
+                        if (miCaja) {
+                            metricasVendedorActual.premios = Number(miCaja.premios || 0);
+                            recalcularNetoEnviar();
+                            var badgeEst = document.getElementById("txtEstadoCuadre");
+                            badgeEst.innerText = miCaja.estatus || "PENDIENTE";
+                            if (String(miCaja.estatus || "").toUpperCase().includes("VERIF")) {
+                                badgeEst.className = "badge-estatus badge-ganado";
+                            } else {
+                                badgeEst.className = "badge-estatus badge-pendiente";
+                            }
+                            if (miCaja.referencia && document.activeElement !== document.getElementById("inputRefCuadreModal")) {
+                                document.getElementById("inputRefCuadreModal").value = miCaja.referencia;
+                            }
+                        }
+                    }
+                })
+                .catch(() => {});
+
+            actualizarSoloTicketsYRanking();
+        }
+    </script>
+</body>
+</html>
